@@ -1,0 +1,3 @@
+! EPRI Ckt7 simulation master WITH lateral fuses
+Redirect Master_ckt7_sim.dss
+Redirect Fuses_ckt7.dss

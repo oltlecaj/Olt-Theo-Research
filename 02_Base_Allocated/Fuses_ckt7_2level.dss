@@ -1,0 +1,54 @@
+! Two-level lateral protection for EPRI Ckt7 (add_fuses_2level.py)
+! level 1 = lateral off trunk, 2.5 x peak;  level 2 = sub-lateral, 2.0 x peak
+! parent links bumped where needed so parent >= 2x child (series coordination)
+
+New TCC_Curve.tlink npts=7 C_array=(2, 2.1, 3, 4, 6, 22, 50) T_array=(300, 100, 10.1, 4, 1.4, 0.1, 0.02)
+
+New Fuse.F157149 MonitoredObj=Line.157149 MonitoredTerm=1 FuseCurve=tlink RatedCurrent=15   ! L1 tap 165478, 5.1A x2.5 = 12.8
+New Fuse.F157150 MonitoredObj=Line.157150 MonitoredTerm=1 FuseCurve=tlink RatedCurrent=6   ! L1 tap 165479, 2.1A x2.5 = 5.2
+New Fuse.F157165 MonitoredObj=Line.157165 MonitoredTerm=1 FuseCurve=tlink RatedCurrent=8   ! L1 tap 165495, 2.6A x2.5 = 6.4
+New Fuse.F174982 MonitoredObj=Line.174982 MonitoredTerm=1 FuseCurve=tlink RatedCurrent=100   ! L1 tap 181918, 31.7A x2.5 = 79.2
+New Fuse.F174988 MonitoredObj=Line.174988 MonitoredTerm=1 FuseCurve=tlink RatedCurrent=140   ! L1 tap 181925, 48.8A x2.5 = 121.9
+New Fuse.F175000 MonitoredObj=Line.175000 MonitoredTerm=1 FuseCurve=tlink RatedCurrent=65   ! L1 tap 181932, 20.2A x2.5 = 50.4
+New Fuse.F175009 MonitoredObj=Line.175009 MonitoredTerm=1 FuseCurve=tlink RatedCurrent=40   ! L1 tap 181942, 14.8A x2.5 = 37.0
+New Fuse.F175038 MonitoredObj=Line.175038 MonitoredTerm=1 FuseCurve=tlink RatedCurrent=50   ! L1 tap 181968, 19.9A x2.5 = 49.7
+New Fuse.F175051 MonitoredObj=Line.175051 MonitoredTerm=1 FuseCurve=tlink RatedCurrent=140   ! L1 tap 165504, 40.3A x2.5 = 100.8
+New Fuse.F175058 MonitoredObj=Line.175058 MonitoredTerm=1 FuseCurve=tlink RatedCurrent=50   ! L1 tap 181992, 17.0A x2.5 = 42.5
+New Fuse.F239660 MonitoredObj=Line.239660 MonitoredTerm=1 FuseCurve=tlink RatedCurrent=40   ! L1 tap 181942, 14.7A x2.5 = 36.7
+New Fuse.F239662 MonitoredObj=Line.239662 MonitoredTerm=1 FuseCurve=tlink RatedCurrent=30   ! L1 tap 181932, 11.0A x2.5 = 27.5
+New Fuse.F246177 MonitoredObj=Line.246177 MonitoredTerm=1 FuseCurve=tlink RatedCurrent=8   ! L1 tap 202181, 2.6A x2.5 = 6.4
+New Fuse.F255461 MonitoredObj=Line.255461 MonitoredTerm=1 FuseCurve=tlink RatedCurrent=40   ! L1 tap 165487, 12.2A x2.5 = 30.6
+New Fuse.F255473 MonitoredObj=Line.255473 MonitoredTerm=1 FuseCurve=tlink RatedCurrent=50   ! L1 tap 181929, 17.0A x2.5 = 42.5
+New Fuse.F261180 MonitoredObj=Line.261180 MonitoredTerm=1 FuseCurve=tlink RatedCurrent=50   ! L1 tap 165451, 16.3A x2.5 = 40.6
+New Fuse.F261184 MonitoredObj=Line.261184 MonitoredTerm=1 FuseCurve=tlink RatedCurrent=40   ! L1 tap 165469, 15.9A x2.5 = 39.7
+New Fuse.F282437 MonitoredObj=Line.282437 MonitoredTerm=1 FuseCurve=tlink RatedCurrent=25   ! L1 tap 283952, 8.5A x2.5 = 21.3
+New Fuse.F285774 MonitoredObj=Line.285774 MonitoredTerm=1 FuseCurve=tlink RatedCurrent=6   ! L1 tap 165469, 1.4A x2.5 = 3.4
+New Fuse.F318387 MonitoredObj=Line.318387 MonitoredTerm=1 FuseCurve=tlink RatedCurrent=65   ! L1 tap 165451, 25.3A x2.5 = 63.2
+New Fuse.F157130 MonitoredObj=Line.157130 MonitoredTerm=1 FuseCurve=tlink RatedCurrent=15   ! L2 tap 165463, 5.1A x2.5 = 12.8
+New Fuse.F157158 MonitoredObj=Line.157158 MonitoredTerm=1 FuseCurve=tlink RatedCurrent=8   ! L2 tap 165490, 2.4A x2.5 = 6.1
+New Fuse.F174951 MonitoredObj=Line.174951 MonitoredTerm=1 FuseCurve=tlink RatedCurrent=15   ! L2 tap 181886, 5.1A x2.5 = 12.8
+New Fuse.F174957 MonitoredObj=Line.174957 MonitoredTerm=1 FuseCurve=tlink RatedCurrent=15   ! L2 tap 181887, 5.2A x2.5 = 12.9
+New Fuse.F174961 MonitoredObj=Line.174961 MonitoredTerm=1 FuseCurve=tlink RatedCurrent=50   ! L2 tap 181892, 18.3A x2.5 = 45.8
+New Fuse.F174966 MonitoredObj=Line.174966 MonitoredTerm=1 FuseCurve=tlink RatedCurrent=50   ! L2 tap 181892, 16.1A x2.5 = 40.3
+New Fuse.F174976 MonitoredObj=Line.174976 MonitoredTerm=1 FuseCurve=tlink RatedCurrent=8   ! L2 tap 181916, 2.6A x2.5 = 6.5
+New Fuse.F174989 MonitoredObj=Line.174989 MonitoredTerm=1 FuseCurve=tlink RatedCurrent=20   ! L2 tap 181926, 7.6A x2.5 = 19.0
+New Fuse.F175011 MonitoredObj=Line.175011 MonitoredTerm=1 FuseCurve=tlink RatedCurrent=8   ! L2 tap 181946, 2.4A x2.5 = 6.1
+New Fuse.F175014 MonitoredObj=Line.175014 MonitoredTerm=1 FuseCurve=tlink RatedCurrent=10   ! L2 tap 181947, 3.7A x2.5 = 9.2
+New Fuse.F175016 MonitoredObj=Line.175016 MonitoredTerm=1 FuseCurve=tlink RatedCurrent=10   ! L2 tap 181948, 3.7A x2.5 = 9.2
+New Fuse.F175018 MonitoredObj=Line.175018 MonitoredTerm=1 FuseCurve=tlink RatedCurrent=8   ! L2 tap 181949, 2.4A x2.5 = 6.1
+New Fuse.F175031 MonitoredObj=Line.175031 MonitoredTerm=1 FuseCurve=tlink RatedCurrent=15   ! L2 tap 181964, 5.4A x2.5 = 13.4
+New Fuse.F175043 MonitoredObj=Line.175043 MonitoredTerm=1 FuseCurve=tlink RatedCurrent=6   ! L2 tap 181977, 1.3A x2.5 = 3.3
+New Fuse.F175074 MonitoredObj=Line.175074 MonitoredTerm=1 FuseCurve=tlink RatedCurrent=10   ! L2 tap 182004, 3.9A x2.5 = 9.8
+New Fuse.F175088 MonitoredObj=Line.175088 MonitoredTerm=1 FuseCurve=tlink RatedCurrent=15   ! L2 tap 182017, 6.0A x2.5 = 14.9
+New Fuse.F175092 MonitoredObj=Line.175092 MonitoredTerm=1 FuseCurve=tlink RatedCurrent=8   ! L2 tap 182023, 2.6A x2.5 = 6.4
+New Fuse.F182913 MonitoredObj=Line.182913 MonitoredTerm=1 FuseCurve=tlink RatedCurrent=6   ! L2 tap 182157, 1.3A x2.5 = 3.4
+New Fuse.F182914 MonitoredObj=Line.182914 MonitoredTerm=1 FuseCurve=tlink RatedCurrent=15   ! L2 tap 182158, 5.1A x2.5 = 12.8
+New Fuse.F183044 MonitoredObj=Line.183044 MonitoredTerm=1 FuseCurve=tlink RatedCurrent=50   ! L2 tap 189960, 18.8A x2.5 = 47.0
+New Fuse.F184244 MonitoredObj=Line.184244 MonitoredTerm=1 FuseCurve=tlink RatedCurrent=40   ! L2 tap 189962, 14.7A x2.5 = 36.7
+New Fuse.F184245 MonitoredObj=Line.184245 MonitoredTerm=1 FuseCurve=tlink RatedCurrent=40   ! L2 tap 189962, 14.4A x2.5 = 35.9
+New Fuse.F184253 MonitoredObj=Line.184253 MonitoredTerm=1 FuseCurve=tlink RatedCurrent=50   ! L2 tap 189962, 18.3A x2.5 = 45.8
+New Fuse.F216919 MonitoredObj=Line.216919 MonitoredTerm=1 FuseCurve=tlink RatedCurrent=6   ! L2 tap 215930, 0.5A x2.5 = 1.3
+New Fuse.F216920 MonitoredObj=Line.216920 MonitoredTerm=1 FuseCurve=tlink RatedCurrent=6   ! L2 tap 215932, 1.4A x2.5 = 3.4
+New Fuse.F279296 MonitoredObj=Line.279296 MonitoredTerm=1 FuseCurve=tlink RatedCurrent=8   ! L2 tap 280598, 2.6A x2.5 = 6.4
+New Fuse.F280751 MonitoredObj=Line.280751 MonitoredTerm=1 FuseCurve=tlink RatedCurrent=6   ! L2 tap 215932, 0.7A x2.5 = 1.8
+New Fuse.F282085 MonitoredObj=Line.282085 MonitoredTerm=1 FuseCurve=tlink RatedCurrent=15   ! L2 tap 283563, 5.1A x2.5 = 12.8

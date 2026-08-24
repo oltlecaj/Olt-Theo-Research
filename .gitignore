@@ -1,0 +1,51 @@
+# ---------------------------------------------------------------------------
+# Fault Localization and Classification Using Machine Learning Methods
+# in Distribution Feeders
+#
+# This repo carries the FINAL dataset plus everything needed to regenerate it.
+# Superseded datasets and intermediate simulation output are excluded: they are
+# large and fully reproducible from the scripts here.
+# ---------------------------------------------------------------------------
+
+# --- archived history from the previous repository -------------------------
+.git_ARCHIVE_*/
+
+# --- superseded dataset generations ----------------------------------------
+# Earlier builds that used the pre-correction setup (19 uneven zones, 20
+# trunk-only fuses, the timing-blind "I > 2x rating" fuse rule, or 867 raw
+# smart-meter columns). Kept locally, not published.
+Realistic_Simulation/PMU_dataset_v2/DGsweep/
+Realistic_Simulation/PMU_dataset_v2/DGsweep_6PMU/
+Realistic_Simulation/PMU_dataset_v2/DGsweep_8PMU/
+Realistic_Simulation/PMU_dataset_v2/SMtest_*/
+Realistic_Simulation/PMU_dataset_v2/Final/
+Realistic_Simulation/PMU_dataset_v2/Faulty/
+Realistic_Simulation/PMU_dataset_v2/Clean/
+Realistic_Simulation/PMU_dataset_v2/NoDG/
+Realistic_Simulation/PMU_dataset/
+Realistic_Simulation/uPMU_only/
+Realistic_Simulation/clean/
+Realistic_Simulation/Degraded_Dropout_10pct/
+Realistic_Simulation/Normal_Operations/
+Simulation_Results*/
+results/
+data/
+
+# --- intermediate simulation output ----------------------------------------
+# Raw per-event phasor captures; the datasets are built from these, and they
+# are regenerable via dgsweep_fault_raw.py.
+**/raw/
+**/lateral_currents.csv
+Realistic_Simulation/PMU_dataset_v2/Fuse2Level/
+
+# --- python -----------------------------------------------------------------
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# --- os / editor ------------------------------------------------------------
+.DS_Store
+Thumbs.db
+*.swp
