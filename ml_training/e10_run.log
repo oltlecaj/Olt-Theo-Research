@@ -1,0 +1,72 @@
+====================================================================================
+E10 — CONFORMAL across DG levels and models   5 seeds, 60/20/20
+====================================================================================
+  1PMU 0DG done  [2s]
+  1PMU 1DG done  [4s]
+  1PMU 2DG done  [6s]
+  1PMU 3DG done  [9s]
+  2PMU 0DG done  [11s]
+  2PMU 1DG done  [13s]
+  2PMU 2DG done  [15s]
+  2PMU 3DG done  [17s]
+  3PMU 0DG done  [20s]
+  3PMU 1DG done  [22s]
+  3PMU 2DG done  [24s]
+  3PMU 3DG done  [27s]
+  4PMU 0DG done  [29s]
+  4PMU 1DG done  [31s]
+  4PMU 2DG done  [34s]
+  4PMU 3DG done  [36s]
+  6PMU 0DG done  [39s]
+  6PMU 1DG done  [41s]
+  6PMU 2DG done  [44s]
+  6PMU 3DG done  [47s]
+  8PMU 0DG done  [49s]
+  8PMU 1DG done  [52s]
+  8PMU 2DG done  [55s]
+  8PMU 3DG done  [58s]
+
+done in 58s -> e10_conformal_ext.csv
+
+[A] DOES CONFORMAL EFFICIENCY HOLD ACROSS DG LEVELS? (RF, alpha=0.10)
+
+ PMU                0DG               1DG               2DG               3DG
+             cov / size        cov / size        cov / size        cov / size
+   1       0.907 / 7.59      0.912 / 6.07      0.903 / 5.10      0.907 / 5.13
+   2       0.889 / 4.38      0.891 / 4.09      0.885 / 3.66      0.892 / 3.56
+   3       0.892 / 3.50      0.894 / 3.26      0.888 / 3.03      0.881 / 2.90
+   4       0.885 / 2.55      0.892 / 2.52      0.889 / 2.40      0.882 / 2.41
+   6       0.892 / 2.10      0.897 / 2.07      0.892 / 2.05      0.894 / 2.02
+   8       0.887 / 1.97      0.891 / 1.93      0.894 / 1.89      0.878 / 1.82
+
+  set-size range across DG:
+    1PMU: 5.10 to 7.59  (spread 2.50 zones)
+    2PMU: 3.56 to 4.38  (spread 0.82 zones)
+    3PMU: 2.90 to 3.50  (spread 0.60 zones)
+    4PMU: 2.40 to 2.55  (spread 0.14 zones)
+    6PMU: 2.02 to 2.10  (spread 0.09 zones)
+    8PMU: 1.82 to 1.97  (spread 0.15 zones)
+
+[B] IS THE GUARANTEE MODEL-AGNOSTIC? RF vs SVM
+
+ PMU  DG  alpha |  RF cov  RF size |  SVM cov  SVM size
+   1   3   0.05 |   0.964     6.27 |    0.945      9.84
+   1   3    0.1 |   0.907     5.13 |    0.902      8.90
+   2   3   0.05 |   0.950     4.51 |    0.949      7.66
+   2   3    0.1 |   0.892     3.56 |    0.895      6.51
+   3   3   0.05 |   0.948     3.83 |    0.941      5.87
+   3   3    0.1 |   0.881     2.90 |    0.891      4.91
+   4   3   0.05 |   0.947     2.97 |    0.950      6.03
+   4   3    0.1 |   0.882     2.41 |    0.893      4.84
+   6   3   0.05 |   0.949     2.38 |    0.954      5.49
+   6   3    0.1 |   0.894     2.02 |    0.904      4.45
+   8   3   0.05 |   0.951     2.24 |    0.956      5.34
+   8   3    0.1 |   0.878     1.82 |    0.911      4.43
+
+  coverage validity by model (all cells, vs target):
+      RF alpha=0.05: mean coverage 0.952 (target 0.95)
+      RF alpha=0.1: mean coverage 0.892 (target 0.90)
+    -> RF: VALID
+     SVM alpha=0.05: mean coverage 0.951 (target 0.95)
+     SVM alpha=0.1: mean coverage 0.898 (target 0.90)
+    -> SVM: VALID
