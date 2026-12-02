@@ -157,6 +157,9 @@ Known properties of the topology set (expected, do not "fix" them):
 2. **Record both deployments in ONE re-run.** Add the 6 new T mount lines as an *extra* monitored set
    (do not replace `fs.PMU_LINES`). Then both deployments see identical solves.
    **Validation:** baseline PMU columns in the new raw must equal the existing `Fuse2Level` raw.
+   **Coordination:** a parallel study (`Electrical_PMU_Deployment/CONTEXT_NEXT_CHAT.md`) needs the same
+   kind of re-run. Separate runs are still consistent (identical seeded events), but one run recording
+   baseline + topology + electrical lines saves a full simulation. Check for an existing comparison raw first.
 3. **Noise RNG order.** `apply_noise_to_raw` draws sequentially. Appending T labels to the same call
    would shift the smart-meter noise and break baseline reproducibility. Noise the baseline with the
    **identical** call as before (it must reproduce the shipped datasets bit-for-bit; that check has
