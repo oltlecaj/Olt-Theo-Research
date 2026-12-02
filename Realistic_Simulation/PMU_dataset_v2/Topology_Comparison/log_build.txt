@@ -1,0 +1,34 @@
+CT ratings (no-DG) patched: {'PMU1': 600.0, 'PMU2': 600.0, 'PMU3': 600.0, 'PMU4': 400.0, 'PMU5': 400.0, 'PMU6': 50.0, 'PMU7': 50.0, 'PMU8': 100.0, 'PMU9': 50.0, 'PMU10': 50.0, 'PMU11': 50.0, 'PMU12': 50.0, 'PMU13': 50.0, 'PMU14': 50.0, 'PMU15': 50.0, 'PMU16': 50.0, 'PMU17': 50.0, 'PMU18': 50.0, 'PMU19': 100.0}
+equal zones: 16  0.495-1.104 km (spread 2.2x)
+baseline: labels ['PMU2', 'PMU4', 'PMU5', 'PMU8', 'PMU9', 'PMU11', 'PMU17']
+   pos km on chain: {'PMU2': 0.0, 'PMU4': 0.841, 'PMU5': 1.044, 'PMU8': 1.907, 'PMU9': 2.385, 'PMU11': 2.719, 'PMU17': nan}
+   sub km of meas bus: {'PMU2': 0.511, 'PMU4': 1.352, 'PMU5': 1.555, 'PMU8': 2.417, 'PMU9': 2.896, 'PMU11': 3.229, 'PMU17': 2.826}
+   pairs: [('PMU2', 'PMU4'), ('PMU4', 'PMU5'), ('PMU5', 'PMU8'), ('PMU8', 'PMU9'), ('PMU9', 'PMU11')]
+topology: labels ['T4', 'T5', 'T2', 'T3', 'T6', 'T1', 'T7']
+   pos km on chain: {'T4': 0.0, 'T5': 0.166, 'T2': 0.501, 'T3': 0.794, 'T6': 0.942, 'T1': 1.268, 'T7': 1.301}
+   sub km of meas bus: {'T4': 1.053, 'T5': 1.219, 'T2': 1.555, 'T3': 1.847, 'T6': 1.995, 'T1': 2.321, 'T7': 2.354}
+   pairs: [('T4', 'T5'), ('T5', 'T2'), ('T2', 'T3'), ('T3', 'T6'), ('T6', 'T1'), ('T1', 'T7')]
+CHECK 2 ok: shipped pipeline reproduces 8PMU/3DG/050pct byte-for-byte
+
+0DG  CHECK 1 ok: 2000 events, baseline columns + lateral currents identical to shipped
+0DG  CHECK 4 ok: generic chain_attach reproduces simulator column
+0DG  baseline  2000 rows x 394 cols | per-section target n=1861 | analytic n=1861 | sm_fired @50% 32.9%
+0DG  topology  2000 rows x 396 cols | per-section target n=1746 | analytic n=1746 | sm_fired @50% 32.9%
+
+1DG  CHECK 1 ok: 2000 events, baseline columns + lateral currents identical to shipped
+1DG  CHECK 4 ok: generic chain_attach reproduces simulator column
+1DG  baseline  2000 rows x 394 cols | per-section target n=1861 | analytic n=1861 | sm_fired @50% 32.9%
+1DG  topology  2000 rows x 396 cols | per-section target n=1746 | analytic n=1746 | sm_fired @50% 32.9%
+
+2DG  CHECK 1 ok: 2000 events, baseline columns + lateral currents identical to shipped
+2DG  CHECK 4 ok: generic chain_attach reproduces simulator column
+2DG  baseline  2000 rows x 394 cols | per-section target n=1861 | analytic n=1861 | sm_fired @50% 32.9%
+2DG  topology  2000 rows x 396 cols | per-section target n=1746 | analytic n=1746 | sm_fired @50% 32.9%
+
+3DG  CHECK 1 ok: 2000 events, baseline columns + lateral currents identical to shipped
+3DG  CHECK 4 ok: generic chain_attach reproduces simulator column
+3DG  CHECK 3 ok: generic prep + new raw reproduce shipped 8PMU/3DG/050pct byte-for-byte
+3DG  baseline  2000 rows x 394 cols | per-section target n=1861 | analytic n=1861 | sm_fired @50% 32.9%
+3DG  topology  2000 rows x 396 cols | per-section target n=1746 | analytic n=1746 | sm_fired @50% 32.9%
+
+DONE -> C:\EPRI_Ckt7_DER_Project\Realistic_Simulation\PMU_dataset_v2\Topology_Comparison\datasets

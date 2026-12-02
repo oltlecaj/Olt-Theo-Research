@@ -10,6 +10,9 @@ nodg_fault_raw_lines.py, plus:
 Feeder loads scaled by L1xL2; the ~71 MW substation lump held fixed.
 
 Out: PMU_dataset_v2/DGsweep/{n}DG/Faulty/{raw/results.csv, lateral_currents.csv}
+Optional env: DGSWEEP_EXTRA_PMUS=<csv with label,mount_line,bus1_is_upstream> records an
+extra PMU set at each mount line's upstream terminal (appended after all baseline
+columns); DGSWEEP_RAWNAME / DGSWEEP_LATNAME override the two output file paths.
 """
 import os, sys, csv
 import numpy as np
@@ -30,7 +33,20 @@ FUSECSV = os.environ.get("DGSWEEP_FUSECSV") or \
     r"C:\EPRI_Ckt7_DER_Project\fuse_sizing_nodg.csv"
 UNIT = {0:"none",1:"mi",2:"kft",3:"km",4:"m",5:"ft",6:"in",7:"cm"}
 FRAC_LO, FRAC_HI = 0.02, 0.98
-os.makedirs(os.path.join(OUT, "raw"), exist_ok=True)
+# Optional extra monitored set (e.g. the topology deployment). Recorded AFTER all
+# baseline columns, read only (no circuit change), so baseline columns and solves
+# are unchanged. Each extra PMU is read at the UPSTREAM terminal of its mount line.
+EXTRA_CSV = os.environ.get("DGSWEEP_EXTRA_PMUS")
+EXTRA = []   # (label, line, terminal 1|2)
+if EXTRA_CSV:
+    with open(EXTRA_CSV) as f:
+        for r in csv.DictReader(f):
+            EXTRA.append((r["label"], r["mount_line"].upper(),
+                          1 if r["bus1_is_upstream"].strip().lower() == "true" else 2))
+RAWPATH = os.environ.get("DGSWEEP_RAWNAME") or os.path.join(OUT, "raw", "results.csv")
+LATPATH = os.environ.get("DGSWEEP_LATNAME") or os.path.join(OUT, "lateral_currents.csv")
+os.makedirs(os.path.dirname(RAWPATH), exist_ok=True)
+os.makedirs(os.path.dirname(LATPATH), exist_ok=True)
 with open(FUSECSV) as f:
     FUSED = [r["line"].upper() for r in csv.DictReader(f)]
 
@@ -156,6 +172,19 @@ def read_state(sm_list, split_nm):
         for j, ph in enumerate("abc"):
             d[f"{lbl}_I{ph}"], d[f"{lbl}_I{ph}_ang"] = vals[j]
             d[f"{lbl}_V{ph}"], d[f"{lbl}_V{ph}_ang"] = vv[j]
+    for lbl, ln, term in EXTRA:
+        # fault on the mount line itself -> the split segment touching the upstream bus
+        src = ("FLTSEG_A" if term == 1 else "FLTSEG_B") if ln == split_nm else ln
+        dss.Circuit.SetActiveElement(f"Line.{src}")
+        cm = dss.CktElement.CurrentsMagAng(); n = dss.CktElement.NumPhases()
+        nc = dss.CktElement.NumConductors(); o = 2*nc*(term-1)
+        vals = [(cm[o+2*j], cm[o+2*j+1]) if n > j else (0.0, 0.0) for j in range(3)]
+        bt = dss.CktElement.BusNames()[term-1].split(".")[0]
+        dss.Circuit.SetActiveBus(bt); pv = dss.Bus.puVmagAngle(); nn = len(pv)//2
+        vv = [(pv[2*j], pv[2*j+1]) if nn > j else (0.0, 0.0) for j in range(3)]
+        for j, ph in enumerate("abc"):
+            d[f"{lbl}_I{ph}"], d[f"{lbl}_I{ph}_ang"] = vals[j]
+            d[f"{lbl}_V{ph}"], d[f"{lbl}_V{ph}_ang"] = vv[j]
     for sm_id, bus, node in sm_list:
         try:
             dss.Circuit.SetActiveBus(bus); pv = dss.Bus.puVmagAngle()
@@ -170,15 +199,15 @@ for ln in FUSED:
     dss.Circuit.SetActiveElement(f"Line.{ln}"); lat_ph[ln] = dss.CktElement.NumPhases()
 pmu_labels = [l for l, _ in fs.PMU_LINES]
 sm_list = fs.load_smart_meters(); sm_ids = [s[0] for s in sm_list]
-raw_cols = fs._raw_cols(pmu_labels, sm_ids)
+raw_cols = fs._raw_cols(pmu_labels, sm_ids) + fs._raw_cols([l for l, _, _ in EXTRA], [])
+if EXTRA: print("extra monitored:", [(l, ln, f"term{t}") for l, ln, t in EXTRA])
 META = ["fault_id","fault_type","fault_line","fault_frac","zone","impedance_type",
         "r_ground","r_phase","load_L1","cap_CP_NR_613","cap_CP_85W_900",
         "chain_attach_km","fault_on_chain","converged"]
 rng_scn = np.random.default_rng(fs.FAULT_SEED + 1)
 n_conv = 0
 print(f"running {len(faults)} events...")
-with open(os.path.join(OUT,"raw","results.csv"), "w", newline="") as fr, \
-     open(os.path.join(OUT,"lateral_currents.csv"), "w", newline="") as fl:
+with open(RAWPATH, "w", newline="") as fr, open(LATPATH, "w", newline="") as fl:
     wr = csv.DictWriter(fr, fieldnames=META + raw_cols); wr.writeheader()
     wl = csv.writer(fl); wl.writerow(["fault_id","converged"] + FUSED)
     for i, flt in enumerate(faults):
@@ -228,4 +257,4 @@ with open(os.path.join(OUT,"raw","results.csv"), "w", newline="") as fr, \
         wr.writerow(row); fr.flush(); wl.writerow([flt["fault_id"], ok] + amps); fl.flush()
         if (i+1) % 100 == 0 or (i+1) == len(faults):
             print(f"  {i+1:4d}/{len(faults)} converged={n_conv}", flush=True)
-print(f"DONE {N_DG}DG -> {OUT}")
+print(f"DONE {N_DG}DG -> {RAWPATH}")
