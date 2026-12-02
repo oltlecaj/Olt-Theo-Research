@@ -11,3 +11,17 @@ E15 — TOPOLOGY vs BASELINE, 7PMU, 10 seeds x 5-fold OOF, 50% dropout
   3DG  topology  zone 0.6520 ± 0.0060  type 0.9686  sub-dist  166.4 ± 1.9 m  section  22.5 m (analytic 230.6)   [371s, total 3020s]
 
 done in 3020s -> e15_long.csv, e15_summary.csv, e15_zone_oof.csv
+====================================================================================
+E15 — PLACEMENTS A/B/C, 7PMU, 10 seeds x 5-fold OOF, 50% dropout
+====================================================================================
+  resuming — 8 configs already in e15_long.csv
+  0DG  electrical_loaded  zone 0.6079 ± 0.0052  type 0.9803  sub-dist  150.6 ± 1.7 m  section 122.3 m (analytic 236.3)   [461s, total 461s]
+  0DG  electrical  zone 0.6359 ± 0.0082  type 0.9806  sub-dist  143.4 ± 1.9 m  section 119.4 m (analytic 237.2)   [455s, total 916s]
+  1DG  electrical_loaded  zone 0.6262 ± 0.0054  type 0.9741  sub-dist  135.4 ± 1.6 m  section 111.6 m (analytic 352.5)   [473s, total 1388s]
+  1DG  electrical  zone 0.6511 ± 0.0047  type 0.9748  sub-dist  127.6 ± 1.4 m  section 109.2 m (analytic 359.8)   [419s, total 1808s]
+  2DG  electrical_loaded  zone 0.6390 ± 0.0080  type 0.9735  sub-dist  131.2 ± 1.4 m  section 108.1 m (analytic 364.7)   [379s, total 2186s]
+  2DG  electrical  zone 0.6634 ± 0.0037  type 0.9734  sub-dist  123.8 ± 1.3 m  section 106.2 m (analytic 371.9)   [373s, total 2559s]
+  3DG  electrical_loaded  zone 0.6449 ± 0.0058  type 0.9726  sub-dist  132.1 ± 1.6 m  section 108.0 m (analytic 390.2)   [369s, total 2928s]
+  3DG  electrical  zone 0.6699 ± 0.0061  type 0.9728  sub-dist  125.3 ± 1.5 m  section 105.6 m (analytic 397.4)   [363s, total 3291s]
+
+done in 3291s -> e15_long.csv, e15_summary.csv, e15_zone_oof.csv

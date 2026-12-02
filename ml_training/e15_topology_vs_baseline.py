@@ -23,6 +23,14 @@ E0 parameters, 5-fold OOF, seeds 42..51, PCT 50, PMU channels only.
 T labels are renamed to PMU9x so ckt7_data's ^PMU\\d+_ whitelist and 31/PMU guard apply
 unchanged (T1 -> PMU91, ..., T7 -> PMU97).
 
+Placement C (electrical distance), from the results_baseline_topology_electrical branch:
+  Realistic_Simulation/PMU_dataset_v2/Electrical_Comparison/datasets/{dep}/results_{dep}_7PMU_{d}DG.csv
+  electrical_loaded = E1..E7 at equal steps of cumulative |Z1| along stem and arms, arm ends
+                      taken on loaded branches (Olt's main version)
+  electrical        = first version, E7 on an unloaded 575 m stub
+Meter-free rebuild; its baseline/topology PMU columns equal the Topology_Comparison files
+exactly, so those two are not re-run. E labels are renamed to PMU8x.
+
   usage: python ml_training/e15_topology_vs_baseline.py [n_seeds]   # default 10
   outputs: e15_long.csv, e15_summary.csv, e15_zone_oof.csv (resumable like E12)
 """
@@ -43,19 +51,27 @@ import ckt7_data as D
 import models as M
 
 warnings.filterwarnings("ignore")
-DEPLOYMENTS = ["baseline", "topology"]
+DEPLOYMENTS = ["baseline", "topology", "electrical_loaded", "electrical"]
 DG_LEVELS = [0, 1, 2, 3]
 PCT, FOLDS, N_PMU = 50, 5, 7
 HERE = Path(__file__).parent
-SRC = D.REPO / "Realistic_Simulation" / "PMU_dataset_v2" / "Topology_Comparison" / "datasets"
+V2 = D.REPO / "Realistic_Simulation" / "PMU_dataset_v2"
+SRC = V2 / "Topology_Comparison" / "datasets"
+SRC_E = V2 / "Electrical_Comparison" / "datasets"
 LONG = HERE / "e15_long.csv"
 OOF = HERE / "e15_zone_oof.csv"
-T_COL = re.compile(r"(^|_)T(\d)(?=_)")
+X_COL = re.compile(r"(^|_)([TE])(\d)(?=_)")
+X_ID = {"T": "9", "E": "8"}
 
 
 def load(dep, dg):
-    df = pd.read_csv(SRC / dep / f"results_{dep}_7PMU_{dg}DG_{PCT}pct.csv", low_memory=False)
-    df = df.rename(columns=lambda c: T_COL.sub(lambda m: f"{m.group(1)}PMU9{m.group(2)}", c))
+    if dep.startswith("electrical"):
+        path = SRC_E / dep / f"results_{dep}_7PMU_{dg}DG.csv"
+    else:
+        path = SRC / dep / f"results_{dep}_7PMU_{dg}DG_{PCT}pct.csv"
+    df = pd.read_csv(path, low_memory=False)
+    df = df.rename(columns=lambda c: X_COL.sub(
+        lambda m: f"{m.group(1)}PMU{X_ID[m.group(2)]}{m.group(3)}", c))
     df = df[df["converged"] == True].reset_index(drop=True)   # noqa: E712
     return df.assign(fault_family=df["fault_type"].map(D._family)).copy()
 
@@ -155,7 +171,7 @@ def main():
     n_seeds = int(sys.argv[1]) if len(sys.argv) > 1 else 10
     seeds = list(range(42, 42 + n_seeds))
     print("=" * 84)
-    print(f"E15 — TOPOLOGY vs BASELINE, 7PMU, {n_seeds} seeds x {FOLDS}-fold OOF, {PCT}% dropout")
+    print(f"E15 — PLACEMENTS A/B/C, 7PMU, {n_seeds} seeds x {FOLDS}-fold OOF, {PCT}% dropout")
     print("=" * 84)
 
     done = set()

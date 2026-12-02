@@ -374,45 +374,64 @@ the best placement (PMU2, 4, 5, 9, 11, 17) moves two sensors further downstream,
 baseline ranks eleventh (154 m). A placement chosen for zone identification is therefore
 not necessarily the best for distance estimation.
 
-**Topology-based placement.** We also built a deployment from feeder topology alone,
-using sites outside the original pool. Every three-phase bus with three or more branches
-(44 candidates) was scored by the size of the largest branch leaving it, and the seven
-highest-scoring buses received a PMU on their incoming line, with the ranking rule and
-tie-break fixed before any model was trained (Fig. [2]). It is compared with the baseline
-reduced to seven PMUs (PMU2, 4, 5, 8, 9, 11, 17; PMU18 is dropped because it sits 80 m from
-PMU17). Both deployments were recorded in the same simulation run, so they see identical
+**Topology- and electrical-distance-based placements.** We compared the baseline, reduced
+to seven PMUs (A: PMU2, 4, 5, 8, 9, 11, 17; PMU18 is dropped because it sits 80 m from
+PMU17), with two placements built by fixed rules from sites outside the original pool,
+each declared before any model was trained (Fig. [2]):
+
+- **B, topology.** Every three-phase bus with three or more branches (44 candidates) is
+  scored by the size of the largest branch leaving it; the seven highest-scoring buses
+  receive a PMU on their incoming line.
+- **C, electrical distance.** The feeder is an inverted T: a stem from the substation to a
+  junction, then two arms. PMUs are placed at equal steps of cumulative positive-sequence
+  impedance |Z1|: at the substation, at one and two thirds of the stem, at the junction,
+  at the midpoint and end of the longer arm, and at the end of the shorter arm, taking arm
+  ends on branches that carry load.
+
+All three deployments were recorded in the same simulation run, so they see identical
 faults, loads and DER states; only the sensor sites differ. Fault distance is measured
-from the substation for both, over all 2,000 events.
+from the substation for all three, over all 2,000 events.
 
-| DG | Zone acc. baseline | Zone acc. topology | top-3 baseline / topology | Distance MAE baseline | Distance MAE topology |
-|---|---|---|---|---|---|
-| 0 | 65.7 % | 62.5 % | 92.1 / 92.4 % | 166 m | 186 m |
-| 1 | 67.2 % | 64.9 % | 92.7 / 92.6 % | 157 m | 175 m |
-| 2 | 68.9 % | 65.0 % | 93.5 / 92.6 % | 138 m | 168 m |
-| 3 | 68.9 % | 65.2 % | 93.8 / 92.6 % | 140 m | 166 m |
+| DG | Zone acc. A / B / C | top-3 A / B / C | Distance MAE A / B / C |
+|---|---|---|---|
+| 0 | **65.7** / 62.5 / 60.8 % | 92.1 / 92.4 / 91.0 % | 166 / 186 / **151** m |
+| 1 | **67.2** / 64.9 / 62.6 % | 92.7 / 92.6 / 91.6 % | 157 / 175 / **135** m |
+| 2 | **68.9** / 65.0 / 63.9 % | 93.5 / 92.6 / 92.2 % | 138 / 168 / **131** m |
+| 3 | **68.9** / 65.2 / 64.5 % | 93.8 / 92.6 / 92.4 % | 140 / 166 / **132** m |
 
-Table [IV]. Baseline vs topology-based placement, 7 PMUs each (10 seeds; seed std ≤ 0.6
-points for zone, ≤ 3 m for distance). Distance is measured from the substation and is
-not comparable to Sec. IV-C.
+Table [IV]. Baseline (A), topology-based (B) and electrical-distance-based (C) placement,
+7 PMUs each (10 seeds; seed std ≤ 0.8 points for zone, ≤ 3 m for distance). Distance is
+measured from the substation and is not comparable to Sec. IV-C.
 
-The baseline is better at every DER level, by 2.3–3.9 points in zone accuracy and 18–30 m
-(11–18 %) in distance MAE, while top-3 accuracy and fault-type accuracy (94–97 %) are
-nearly equal. The difference is spatial. All seven topology sites lie on the main stem
-between 1.1 and 2.4 km from the substation, where the branching is densest, and none lies
-near the substation or on either arm beyond the junction. At 3 DG, zones 9, 10, 13 and 14, around
-the topology sites, gain up to 37 points; the five zones on the longer arm (1–3, 5) lose
-19–35 points, the end of the shorter arm (zone 4, covered by PMU17 in the baseline) loses
-59, and zones 11 and 16 lose 20–26. Most of the topology placement's errors are therefore adjacent-zone confusions on
-the arms, which is why its top-3 accuracy holds up. Wet-grass faults lose most (−7 points
-at 3 DG); dry-grass accuracy is unchanged. DER improves both placements (+3.2 points
-baseline, +2.7 topology, 0 to 3 DG), so the DER trend of Sec. IV-A does not depend on
-placement. Placement by branching density alone thus concentrates sensors where the feeder
-is most complex but leaves its extremities unobserved; spreading sensors along the feeder
-served zone identification and distance estimation better here. An electrical-distance-
-based placement is left to future work.
+No placement is best on every task. The baseline identifies the zone best at every DER
+level, by 2.3–3.9 points over B and 4.4–5.0 points over C. The electrical placement
+estimates distance best, 7–22 m (5–14 %) below the baseline, and classifies fault type
+best (97.3–98.0 % against 95.2–96.8 %). The topology placement has the largest distance
+error and is best on no task.
 
-[Fig. 2: `Topology_PMU_Deployment/topology_deployment_7pmu.png`. Topology-based 7-PMU
-deployment.]
+The differences are spatial. All seven topology sites lie on the stem between 1.1 and
+2.4 km, where branching is densest, and none lies near the substation or on either arm.
+At 3 DG, B gains up to 37 points on the stem zones around its sensors (9, 10, 13, 14) and
+loses 19–35 points on the longer arm (zones 1–3, 5) and 59 points at the end of the
+shorter arm (zone 4, covered by PMU17 in A). The electrical placement reaches both arm ends
+and the substation, which is where its distance advantage comes from, but has no sensor on the
+stem between 1.14 and 1.56 km from the substation, where A has PMU4. Zone 11 lies there: A
+identifies it in every event, C in 44 %. C also does worse on high-impedance faults (dry
+grass 37.7 % against 46.1 % at 3 DG), with bolted-fault accuracy equal.
+Placing sensors evenly by impedance thus helps estimate how far away a fault is, while
+closely spaced sensors along the stem help decide which zone it is in. DER improves all three placements by 2.7–3.7 points (0 to 3 DG), so the DER trend of
+Sec. IV-A does not depend on placement.
+
+A first version of C, with the shorter-arm sensor at the end of an unloaded 575 m stub,
+did better than the loaded version on both tasks (zone 63.6–67.0 %, distance 124–143 m),
+mainly because that sensor sits on zone 6 and identifies it perfectly. The loaded version
+is reported as C because its site was chosen on physical grounds before training. With
+either version, A identifies the zone best and C estimates distance best; only the zone
+ordering of B and C changes.
+
+[Fig. 2: (a) `Topology_PMU_Deployment/topology_deployment_7pmu.png`, (b)
+`Electrical_PMU_Deployment/electrical_loaded_deployment_7pmu.png`. Topology-based and
+electrical-distance-based 7-PMU deployments.]
 
 ## V. Discussion
 
@@ -471,8 +490,8 @@ only, at three fixed sites, behind a grounded-wye/grounded-wye transformer with 
 impedance; this overstates the DG ground-fault contribution relative to a delta-connected
 interconnection. (iii) Zones are 16 equal-length, connected segments; other
 zone definitions (e.g. by protection device) may change absolute accuracy. (iv) PMU
-sites are a fixed nested set; placement is compared within the 8-site pool and against one
-topology-based alternative (Sec. IV-E), not optimized.
+sites are a fixed nested set; placement is compared within the 8-site pool and against
+topology- and electrical-distance-based alternatives (Sec. IV-E), not optimized.
 
 ## VI. Conclusion
 
@@ -487,12 +506,13 @@ the main limit on accuracy. Synchronous DER improves the learned estimators whil
 degrading the classical two-ended estimator by 86 %, so learned methods are most
 valuable on feeders with high DER penetration. At a fixed budget of six PMUs, placement
 within the existing site pool shifts zone accuracy by up to 5 points, and the placements
-that serve zone identification and distance estimation best differ. A placement chosen
-from branching topology alone clusters sensors on the stem and performs worse than the
-baseline at every DER level, because the feeder's extremities go unobserved.
+that serve zone identification and distance estimation best differ. Against rule-based alternatives at seven PMUs, the
+baseline identifies the zone best, a placement at equal electrical-distance steps
+estimates distance best, and a placement by branching density does worst, because it
+leaves the feeder's extremities unobserved.
 
-Future work will (i) compare placements based on electrical distance and DER
-proximity, and a formal placement optimization, at a fixed sensor budget, (ii) model inverter-based
+Future work will (i) study DER-aware placement and a formal placement optimization that
+weighs zone and distance accuracy at a fixed sensor budget, (ii) model inverter-based
 DER, and (iii) validate on a second feeder.
 
 ## References
