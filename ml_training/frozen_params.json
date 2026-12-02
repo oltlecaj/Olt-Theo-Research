@@ -1,0 +1,177 @@
+{
+  "config": {
+    "n_pmu": 4,
+    "n_dg": 3,
+    "pct": 50
+  },
+  "folds": 5,
+  "seed": 42,
+  "scoring": {
+    "classification": "accuracy",
+    "regression": "neg_MAE"
+  },
+  "results": {
+    "b": {
+      "zone": {
+        "n_features_tree": 48,
+        "RF": {
+          "params": {
+            "max_depth": 20,
+            "max_features": "sqrt",
+            "min_samples_leaf": 2,
+            "n_estimators": 300
+          },
+          "cv_score": 0.6155000000000002,
+          "n_candidates": 24,
+          "secs": 27.4
+        },
+        "SVM": {
+          "params": {
+            "clf__C": 100,
+            "clf__gamma": "scale"
+          },
+          "cv_score": 0.5105000000000001,
+          "n_candidates": 6,
+          "secs": 0.5
+        }
+      },
+      "fault_type": {
+        "n_features_tree": 72,
+        "RF": {
+          "params": {
+            "max_depth": null,
+            "max_features": 0.3,
+            "min_samples_leaf": 1,
+            "n_estimators": 300
+          },
+          "cv_score": 0.953,
+          "n_candidates": 24,
+          "secs": 25.2
+        },
+        "SVM": {
+          "params": {
+            "clf__C": 100,
+            "clf__gamma": "scale"
+          },
+          "cv_score": 0.739,
+          "n_candidates": 6,
+          "secs": 0.4
+        }
+      },
+      "distance": {
+        "n_features_tree": 48,
+        "RF": {
+          "params": {
+            "max_depth": null,
+            "max_features": 0.3,
+            "min_samples_leaf": 1,
+            "n_estimators": 300
+          },
+          "cv_score": 0.09692179571553317,
+          "n_candidates": 24,
+          "secs": 18.9
+        },
+        "HGB": {
+          "params": {
+            "learning_rate": 0.05,
+            "max_iter": 500,
+            "max_leaf_nodes": 63
+          },
+          "cv_score": 0.09155866530072382,
+          "n_candidates": 8,
+          "secs": 8.7
+        },
+        "SVR": {
+          "params": {
+            "reg__C": 100,
+            "reg__gamma": "scale"
+          },
+          "cv_score": 0.10405480933388775,
+          "n_candidates": 6,
+          "secs": 0.5
+        }
+      }
+    },
+    "c": {
+      "zone": {
+        "n_features_tree": 124,
+        "RF": {
+          "params": {
+            "max_depth": null,
+            "max_features": 0.3,
+            "min_samples_leaf": 2,
+            "n_estimators": 100
+          },
+          "cv_score": 0.626,
+          "n_candidates": 24,
+          "secs": 62.7
+        },
+        "SVM": {
+          "params": {
+            "clf__C": 100,
+            "clf__gamma": "scale"
+          },
+          "cv_score": 0.47650000000000003,
+          "n_candidates": 6,
+          "secs": 1.3
+        }
+      },
+      "fault_type": {
+        "n_features_tree": 124,
+        "RF": {
+          "params": {
+            "max_depth": null,
+            "max_features": 0.3,
+            "min_samples_leaf": 2,
+            "n_estimators": 300
+          },
+          "cv_score": 0.97,
+          "n_candidates": 24,
+          "secs": 36.2
+        },
+        "SVM": {
+          "params": {
+            "clf__C": 10,
+            "clf__gamma": "scale"
+          },
+          "cv_score": 0.9480000000000001,
+          "n_candidates": 6,
+          "secs": 0.7
+        }
+      },
+      "distance": {
+        "n_features_tree": 124,
+        "RF": {
+          "params": {
+            "max_depth": 20,
+            "max_features": 0.3,
+            "min_samples_leaf": 1,
+            "n_estimators": 300
+          },
+          "cv_score": 0.0980610413424295,
+          "n_candidates": 24,
+          "secs": 40.2
+        },
+        "HGB": {
+          "params": {
+            "learning_rate": 0.05,
+            "max_iter": 500,
+            "max_leaf_nodes": 31
+          },
+          "cv_score": 0.0946237065413206,
+          "n_candidates": 8,
+          "secs": 16.1
+        },
+        "SVR": {
+          "params": {
+            "reg__C": 1,
+            "reg__gamma": "scale"
+          },
+          "cv_score": 0.12174344359718665,
+          "n_candidates": 6,
+          "secs": 1.3
+        }
+      }
+    }
+  }
+}

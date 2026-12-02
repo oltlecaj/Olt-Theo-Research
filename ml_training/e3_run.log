@@ -1,0 +1,55 @@
+======================================================================================
+E1 — SENSOR-BUDGET CURVE   feature set (c)   050pct   5-fold OOF, seed 42
+6 PMU counts x 4 DG levels = 24 configs   (E2 reads the same grid by DG)
+======================================================================================
+  1PMU 0DG | zone 0.3995 | ftype 0.9475 | dist n/a   [5s]
+  1PMU 1DG | zone 0.4280 | ftype 0.9510 | dist n/a   [5s]
+  1PMU 2DG | zone 0.4630 | ftype 0.9575 | dist n/a   [5s]
+  1PMU 3DG | zone 0.4605 | ftype 0.9540 | dist n/a   [5s]
+  2PMU 0DG | zone 0.5230 | ftype 0.9485 | dist 205m (RF) rel 12.9%   [21s]
+  2PMU 1DG | zone 0.5430 | ftype 0.9585 | dist 165m (HGB) rel 10.4%   [21s]
+  2PMU 2DG | zone 0.5655 | ftype 0.9650 | dist 138m (RF) rel 8.7%   [23s]
+  2PMU 3DG | zone 0.5675 | ftype 0.9620 | dist 135m (RF) rel 8.5%   [19s]
+  3PMU 0DG | zone 0.5340 | ftype 0.9525 | dist 163m (HGB) rel 15.4%   [23s]
+  3PMU 1DG | zone 0.5560 | ftype 0.9590 | dist 136m (HGB) rel 12.8%   [24s]
+  3PMU 2DG | zone 0.5760 | ftype 0.9660 | dist 116m (HGB) rel 10.9%   [23s]
+  3PMU 3DG | zone 0.5795 | ftype 0.9655 | dist 119m (RF) rel 11.1%   [30s]
+  4PMU 0DG | zone 0.5675 | ftype 0.9510 | dist 115m (RF) rel 16.9%   [37s]
+  4PMU 1DG | zone 0.5955 | ftype 0.9645 | dist 103m (HGB) rel 15.1%   [26s]
+  4PMU 2DG | zone 0.6195 | ftype 0.9670 | dist 96m (HGB) rel 14.2%   [27s]
+  4PMU 3DG | zone 0.6260 | ftype 0.9700 | dist 95m (HGB) rel 13.9%   [28s]
+  6PMU 0DG | zone 0.6290 | ftype 0.9545 | dist 92m (HGB) rel 15.4%   [44s]
+  6PMU 1DG | zone 0.6440 | ftype 0.9670 | dist 88m (HGB) rel 14.7%   [40s]
+  6PMU 2DG | zone 0.6665 | ftype 0.9705 | dist 83m (HGB) rel 13.8%   [36s]
+  6PMU 3DG | zone 0.6610 | ftype 0.9720 | dist 83m (HGB) rel 13.9%   [36s]
+  8PMU 0DG | zone 0.6490 | ftype 0.9555 | dist 85m (HGB) rel 17.3%   [46s]
+  8PMU 1DG | zone 0.6695 | ftype 0.9680 | dist 81m (HGB) rel 16.5%   [47s]
+  8PMU 2DG | zone 0.6795 | ftype 0.9720 | dist 74m (HGB) rel 15.1%   [43s]
+  8PMU 3DG | zone 0.6765 | ftype 0.9690 | dist 74m (HGB) rel 15.1%   [42s]
+======================================================================================
+done in 654s -> e1_results_c.csv, e1_conditional_c.csv
+
+E1 — BUDGET CURVE (mean over DG levels, RF; distance = best model)
+ PMU  zone acc    ±std  excl z16    top3  macroF1
+   1    0.4377  0.0129    0.3958  0.6679   0.4232
+   2    0.5497  0.0135    0.5161  0.7708   0.5404
+   3    0.5614  0.0149    0.5286  0.8230   0.5464
+   4    0.6021  0.0138    0.5724  0.8861   0.5889
+   6    0.6501  0.0110    0.6241  0.9220   0.6508
+   8    0.6686  0.0192    0.6439  0.9260   0.6692
+
+ PMU  best    MAE m   median      p90   rel %  target m
+   2    RF    161.2     48.7    509.2   10.16      1587
+   3   HGB    133.6     63.3    376.3   12.55      1064
+   4   HGB    102.2     49.7    280.3   15.02       680
+   6   HGB     86.4     42.2    229.9   14.45       598
+   8   HGB     78.4     41.5    207.6   15.99       490
+
+E2 — DER INVARIANCE (zone acc, RF; 2x fold-std rule from Stage 5)
+ PMU      0DG      1DG      2DG      3DG    range    2xstd  verdict
+   1   0.3995   0.4280   0.4630   0.4605   0.0635   0.0259  REAL trend
+   2   0.5230   0.5430   0.5655   0.5675   0.0445   0.0269  REAL trend
+   3   0.5340   0.5560   0.5760   0.5795   0.0455   0.0298  REAL trend
+   4   0.5675   0.5955   0.6195   0.6260   0.0585   0.0275  REAL trend
+   6   0.6290   0.6440   0.6665   0.6610   0.0375   0.0221  REAL trend
+   8   0.6490   0.6695   0.6795   0.6765   0.0305   0.0384  within noise
