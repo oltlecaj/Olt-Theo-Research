@@ -235,13 +235,13 @@ Rules:
    arms), and the analytic estimate for each.
 6. Report side by side, by DG level and dropout.
 
-## 7. Open decisions (recommended defaults in bold)
+## 7. Decisions (confirmed by the user)
 
-- Baseline = **7-PMU set above (PMU18 dropped)**.
-- Conditions = **all 4 DG levels x all 5 dropouts** (dropout is post-hoc and free; DG levels cost a
-  simulation each). At minimum, 3DG / 50% for the headline.
-- Topology set = **top 7 as ranked, including the T1/T7 redundancy** (no post-hoc edits).
-- Distance = **report both** the per-section metric and the substation-referenced one.
+- Baseline = **7-PMU set above (PMU18 dropped)**. Confirmed.
+- Topology set = **top 7 as ranked, T1/T7 redundancy kept**. Confirmed; no post-hoc edits.
+- Conditions = **all 4 DER levels (0, 1, 2, 3 DG) x all 5 dropouts (10/20/50/80/100%)**, matching
+  the baseline. Each DER level is one OpenDSS run; dropout is applied afterward at no extra cost.
+- Distance = report **both** the per-section metric and the substation-referenced one (recommended).
 
 ---
 
