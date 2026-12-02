@@ -14,7 +14,7 @@ Items in [brackets] are open for the authors. Title is a placeholder matching th
 Distributed energy resources (DER) change the fault currents that feeder fault-location
 methods rely on. We evaluate a PMU-only machine-learning pipeline for fault-zone
 identification, distance estimation and fault-type classification on the EPRI Ckt7 feeder
-(12.47 kV) with 0–3 synchronous generators (0–91 % of peak load), 1–8 PMUs, stochastic
+(12.47 kV) with 0–3 synchronous generators (0–86 % of peak load), 1–8 PMUs, stochastic
 load and instrument noise per IEEE C57.13 and IEC/IEEE 60255-118-1, over 2,000 faults per
 configuration and 10 random seeds. With 6 PMUs at the highest DER level, a Random Forest
 identifies the faulted zone among 16 in 67.5 % of events (93.4 % top-3, 9.0 % majority
@@ -51,7 +51,7 @@ interruption devices are expected to isolate this fault. DERs introduce bidirect
 current flow that can compromise the coordination of the interruption devices by
 desensitizing or tripping relays, fuses, and circuit breakers [3]. The amount of DER a
 feeder can accommodate at once without adverse effects is known as hosting capacity [4].
-The data in this research ranges from 0% to 91% DER penetration of feeder peak demand,
+The data in this research ranges from 0% to 86% DER penetration of feeder peak demand,
 where localization and time overcurrent schemes become more challenging with increasing
 penetration, and interruption devices can leave faults uncleared entirely [5]. A fix for
 the fault localization and classification challenge is highly desirable to utilities,
@@ -62,7 +62,8 @@ approximately 1.0 to 1.2 p.u. of device specification [6]. The DER simulated in 
 research is the natural gas synchronous generator. Unlike inverter-based DERs,
 synchronous generators are limited only by their subtransient reactance. The Caterpillar
 3520 modelled here has X"d = 0.156 p.u. [7], within the 0.15–0.25 p.u. range typical of
-salient-pole synchronous machines [8]. This yields approximately 3.7 times rated (346 A) at
+salient-pole synchronous machines [8]. This yields approximately 3.7 times rated (346 A) [OpenDSS gives 425 A, 4.6× rated, for a
+three-phase fault at the DG bus — reconcile] at
 the point of connection to the feeder, which is three times the contribution of an
 equivalent rated inverter. A high current signature will make time coordination of
 interruption devices difficult, where devices will trip unexpectedly.
@@ -78,7 +79,7 @@ classification, and distance estimation under conditions representative of a dep
 feeder. Realism is imposed along five dimensions: stochastic load variation through a
 two-layer customer model; instrument error compliant with IEEE C57.13 and IEC/IEEE
 60255-118-1; sparse sensor deployment at 1 to 8 PMUs rather than full observability; DER
-penetration from 0 to 91%; and time-based protective device operation using published TCC
+penetration from 0 to 86%; and time-based protective device operation using published TCC
 melting characteristics. The study is conducted on the EPRI Ckt7 feeder (12.47 kV, 867
 customers) in OpenDSS across 2,000 simulated fault events per configuration.
 
@@ -88,7 +89,8 @@ across sparse PMU budgets, reaching 60.6 %, 67.5 % and 69.0 % at 4, 6 and 8 PMUs
 estimation is compared against the classical two-ended impedance formulation on identical
 events (80 m vs 278 m mean absolute error at 6 PMUs), and the opposite responses of the two
 to DER penetration are traced to faults upstream of the DER. Third, the sensitivity of
-zone and distance accuracy to PMU placement is measured at a fixed budget of six PMUs.
+zone and distance accuracy to PMU placement is measured at a fixed sensor budget, both
+across subsets of the existing sites and against a placement chosen from feeder topology.
 Because these results are obtained under degraded conditions, they are not directly
 comparable to accuracies reported under idealized simulation; they are intended to
 characterize achievable performance rather than to maximize a benchmark score.
@@ -142,12 +144,17 @@ drawn per event from U(0.2, 1.1), and L_2,i is a per-customer multiplier drawn
 independently from U(0.8, 1.2).
 
 The DER is a 1.6 MW / 2.0 MVA natural gas synchronous generator (Caterpillar 3520)
-connected through a 5.75 % step-up transformer. It is modelled as a voltage source with
+connected through a grounded-wye/grounded-wye step-up transformer with an assumed 5.75 %
+impedance; a delta/grounded-wye connection did not converge. It is modelled as a voltage source with
 EMF = V_1 + I_1 · Z", where V_1 and I_1 are the pre-fault terminal voltage and current and
 Z" = 0.0019 + j0.0180 Ω is the subtransient impedance; the EMF is recomputed per event from
 the pre-fault operating point. Up to three generators are connected at buses 181991,
-181935 and 181980, giving 0, 30, 61 and 91 % of feeder peak demand. All three join the
-trunk between PMU5 and PMU8, 1.48–1.90 km from PMU2.
+181935 and 181980, giving 0, 29, 58 and 86 % of the 5.56 MW feeder peak. All three join the
+trunk between PMU5 and PMU8, 1.48–1.90 km from PMU2. Fig. 1 shows the feeder, the 16
+fault zones, the PMU sites and the DG sites.
+
+[Fig. 1: `Feeder_Map/ckt7_final_setup.png`, left panel. EPRI Ckt7 with 16 fault zones,
+8 PMU sites and 3 DG sites.]
 
 ### B. Measurement Units
 
@@ -262,7 +269,7 @@ Metrics: zone accuracy, top-3 accuracy, macro-F1; distance MAE, median and relat
 
 ## IV. Results
 
-The headline configuration is 3 DG (91 % of peak load). Because the models use PMU
+The headline configuration is 3 DG (86 % of peak load). Because the models use PMU
 channels only, every result is unchanged across the 10–80 % smart-meter dropout sweep.
 
 ### A. Zone Identification
@@ -359,9 +366,47 @@ by 2.9 to 4.7 points from 0 to 3 DG.
 Distance favours a different placement. At 3 DG the path MAE ranges from 140 m to 161 m;
 the best placement (PMU2, 4, 5, 9, 11, 17) moves two sensors further downstream, and the
 baseline ranks eleventh (154 m). A placement chosen for zone identification is therefore
-not necessarily the best for distance estimation. Placements using sites outside this pool,
-chosen by feeder topology or electrical distance, are left to future work. [Replace with
-B/C results if Olt's data arrives by 12-04.]
+not necessarily the best for distance estimation.
+
+**Topology-based placement.** We also built a deployment from feeder topology alone,
+using sites outside the original pool. Every three-phase bus with three or more branches
+(44 candidates) was scored by the size of the largest branch leaving it, and the seven
+highest-scoring buses received a PMU on their incoming line, with the ranking rule and
+tie-break fixed before any model was trained (Fig. [2]). It is compared with the baseline
+reduced to seven PMUs (PMU2, 4, 5, 8, 9, 11, 17; PMU18 is dropped because it sits 80 m from
+PMU17). Both deployments were recorded in the same simulation run, so they see identical
+faults, loads and DER states; only the sensor sites differ. Fault distance is measured
+from the substation for both, over all 2,000 events.
+
+| DG | Zone acc. baseline | Zone acc. topology | top-3 baseline / topology | Distance MAE baseline | Distance MAE topology |
+|---|---|---|---|---|---|
+| 0 | 65.7 % | 62.5 % | 92.1 / 92.4 % | 166 m | 186 m |
+| 1 | 67.2 % | 64.9 % | 92.7 / 92.6 % | 157 m | 175 m |
+| 2 | 68.9 % | 65.0 % | 93.5 / 92.6 % | 138 m | 168 m |
+| 3 | 68.9 % | 65.2 % | 93.8 / 92.6 % | 140 m | 166 m |
+
+Table [IV]. Baseline vs topology-based placement, 7 PMUs each (10 seeds; seed std ≤ 0.6
+points for zone, ≤ 3 m for distance). Distance is measured from the substation and is
+not comparable to Sec. IV-C.
+
+The baseline is better at every DER level, by 2.3–3.9 points in zone accuracy and 18–30 m
+(11–18 %) in distance MAE, while top-3 accuracy and fault-type accuracy (94–97 %) are
+nearly equal. The difference is spatial. All seven topology sites lie on the main stem
+between 1.1 and 2.4 km from the substation, where the branching is densest, and none lies
+near the substation or on either arm beyond the junction. At 3 DG, zones 9, 10, 13 and 14, around
+the topology sites, gain up to 37 points; the five zones on the longer arm (1–3, 5) lose
+19–35 points, the end of the shorter arm (zone 4, covered by PMU17 in the baseline) loses
+59, and zones 11 and 16 lose 20–26. Most of the topology placement's errors are therefore adjacent-zone confusions on
+the arms, which is why its top-3 accuracy holds up. Wet-grass faults lose most (−7 points
+at 3 DG); dry-grass accuracy is unchanged. DER improves both placements (+3.2 points
+baseline, +2.7 topology, 0 to 3 DG), so the DER trend of Sec. IV-A does not depend on
+placement. Placement by branching density alone thus concentrates sensors where the feeder
+is most complex but leaves its extremities unobserved; spreading sensors along the feeder
+served zone identification and distance estimation better here. An electrical-distance-
+based placement is left to future work.
+
+[Fig. 2: `Topology_PMU_Deployment/topology_deployment_7pmu.png`. Topology-based 7-PMU
+deployment.]
 
 ## V. Discussion
 
@@ -389,7 +434,10 @@ in zero sequence. These faults carry most of the zone-accuracy gain (+7.2 points
 +3.3 in the DG section and +2.1 downstream; 3 seeds, paired events), and within them
 wet-grass faults gain most (+18.3 points). This is consistent with DER lifting a weak
 high-impedance signal at the intermediate PMUs above the instrument noise floor. We have
-not shown that this is the cause.
+not shown that this is the cause. The zero-sequence figure is likely an upper bound: the
+grounded-wye/grounded-wye interconnection (Sec. III-A) gives each DG a zero-sequence path,
+raising its single-line-to-ground contribution to about 6.5× rated, which a delta-connected
+interconnection would block.
 
 *The two-ended estimator degrades in the same regions.* Its MAE rises from 152 to 329 m
 in PMU2–PMU4 and from 136 to 216 m in PMU5–PMU8. In PMU5–PMU8 the DGs inject current
@@ -413,10 +461,12 @@ classifier identifies at over 95 % accuracy, and the learned estimate otherwise.
 
 **Limitations.** (i) One feeder, simulated in OpenDSS steady-state phasor solutions;
 transients, arcing dynamics and CT saturation are not modelled. (ii) DER is synchronous
-only, at three fixed sites. (iii) Zones are 16 equal-length, connected segments; other
+only, at three fixed sites, behind a grounded-wye/grounded-wye transformer with an assumed
+impedance; this overstates the DG ground-fault contribution relative to a delta-connected
+interconnection. (iii) Zones are 16 equal-length, connected segments; other
 zone definitions (e.g. by protection device) may change absolute accuracy. (iv) PMU
-sites are a fixed nested set; placement sensitivity is examined only within the 8-site
-pool (Sec. IV-E).
+sites are a fixed nested set; placement is compared within the 8-site pool and against one
+topology-based alternative (Sec. IV-E), not optimized.
 
 ## VI. Conclusion
 
@@ -431,10 +481,12 @@ the main limit on accuracy. Synchronous DER improves the learned estimators whil
 degrading the classical two-ended estimator by 86 %, so learned methods are most
 valuable on feeders with high DER penetration. At a fixed budget of six PMUs, placement
 within the existing site pool shifts zone accuracy by up to 5 points, and the placements
-that serve zone identification and distance estimation best differ.
+that serve zone identification and distance estimation best differ. A placement chosen
+from branching topology alone clusters sensors on the stem and performs worse than the
+baseline at every DER level, because the feeder's extremities go unobserved.
 
-Future work will (i) compare PMU placement strategies based on feeder topology,
-electrical distance and DER proximity at a fixed sensor budget, (ii) model inverter-based
+Future work will (i) compare placements based on electrical distance and DER
+proximity, and a formal placement optimization, at a fixed sensor budget, (ii) model inverter-based
 DER, and (iii) validate on a second feeder.
 
 ## References
