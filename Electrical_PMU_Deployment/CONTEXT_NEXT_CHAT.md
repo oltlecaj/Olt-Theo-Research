@@ -16,6 +16,27 @@ fault-injection pipeline** on it, extract **exactly the same features**, and com
 fault-type, and fault-distance performance against the **baseline** (and against the topology
 deployment if that study has run).
 
+## 1b. ALREADY DONE by the topology chat: reuse it, don't rebuild
+
+The topology study finished its simulation and datasets before this file was written (commit
+`b300126` on this branch). Reusing its pieces is what makes this comparison consistent:
+
+- **Simulation hook.** `dgsweep_fault_raw.py` now accepts
+  `DGSWEEP_EXTRA_PMUS=<csv with label,mount_line,bus1_is_upstream>`. It records that extra PMU set at
+  each mount line's **upstream terminal** (handles bus1-downstream lines and faults on the mount line),
+  appended after all baseline columns, read-only, so baseline solves and columns are unchanged.
+  `DGSWEEP_RAWNAME` / `DGSWEEP_LATNAME` set the output file paths.
+- **Raw runs:** `Realistic_Simulation/PMU_dataset_v2/Topology_Comparison/raw/raw_both_{0,1,2,3}DG.csv`
+  (baseline + topology lines). These do **not** contain the electrical lines, so this study needs its own run.
+- **Baseline datasets (7 PMU, all 4 DER x 5 dropouts):**
+  `Topology_Comparison/datasets/baseline/results_baseline_7PMU_{d}DG_{dp}pct.csv`. **Reuse these
+  exact files** as the baseline. Do not rebuild a separate baseline; then all three deployments share
+  one baseline.
+- **Build / eval code:** `Topology_PMU_Deployment/build_topology_comparison.py` and
+  `eval_topology_vs_baseline.py`. Copy them into this folder and change **only** the deployment inputs
+  (deployment CSV, labels, pairs, paths, names). Same code = same pipeline.
+- **Topology results** for the three-way comparison: `Topology_Comparison/eval/` (and its log).
+
 ## 2. THE RULE: the study must run the same and be consistent
 
 The only thing allowed to differ between deployments is **where the PMUs are**.
@@ -183,10 +204,8 @@ correlate to that impedance, from substation to that impedance."
    depend on PMU placement, so any re-run reproduces the identical 2000 events. Add the electrical
    mount lines as an extra monitored set. **Validation:** baseline PMU columns in the new raw must equal
    the existing `Fuse2Level` raw exactly.
-3. **Coordinate with the topology chat to save simulation time.** If that chat has already produced
-   a raw run with extra monitored lines, a second run is still consistent (identical events). But one
-   run that records baseline + topology + electrical lines together halves the cost. Check
-   `Realistic_Simulation/PMU_dataset_v2/` for existing comparison raws before re-simulating.
+3. **Labels must not collide.** Extra-PMU labels become column prefixes. `PMU1..PMU19` (baseline) and
+   `T1..T7` (topology) are taken, so use **`E1..E7`** for the electrical PMUs.
 4. **Noise RNG order.** Keep the baseline `apply_noise_to_raw` call exactly as before (it must
    reproduce the shipped datasets bit-for-bit). Noise the electrical channels in a separate call.
 5. **CT rule.** Use the baseline rule (full load list scaled L1 0.2..1.1, all capacitors on, no DG,
@@ -216,17 +235,28 @@ correlate to that impedance, from substation to that impedance."
 
 ## 7. Plan for the next chat
 
-1. Confirm the step-size question above with the user. Record the answer here.
-2. Compute the 7 placements (targets, snapped buses, misses), mount lines, orientation, CTs (baseline
-   rule), and pairs. Write `electrical_deployment.csv` and a feeder figure.
-3. Re-run `dgsweep_fault_raw.py` for 0-3 DG, recording baseline lines (unchanged) plus the electrical
-   mount lines at their upstream terminals (plus topology lines if not yet simulated).
-4. Validate: identical events; baseline PMU columns identical to the existing raw.
-5. Build the 7-PMU baseline (8-PMU minus PMU18) and 7-PMU electrical datasets (all 4 DER levels x all 5
-   dropouts), named per section 6. Rebuilt baseline 8PMU/3DG/050pct must match the shipped file exactly.
-6. Evaluate with identical models, folds, and seeds: zone and type accuracy, distance MAE / median
-   (per-section and substation-referenced), per-zone accuracy (arms especially), analytic estimate.
-7. Report side by side by DER level and dropout: baseline vs electrical (vs topology if available).
+1. Confirm the step-size question in section 3 with the user. Record the answer here.
+2. Compute the 7 placements (targets, snapped buses, misses), mount lines, `bus1_is_upstream`, CTs
+   (baseline rule, via `select_topology_deployment.py`'s CT code) and pairs. Write
+   `electrical_deployment.csv` with **at least** `label,mount_line,bus1_is_upstream` (E1..E7), plus a
+   feeder figure.
+3. Time one level first: `dgsweep_fault_raw.py 3 50` with the env vars below. Then run 0-3 DG:
+   ```
+   DGSWEEP_OUT       = .../PMU_dataset_v2/Electrical_Comparison/{d}DG      (scratch)
+   DGSWEEP_FUSECSV   = C:/EPRI_Ckt7_DER_Project/fuse_sizing_2level.csv
+   DGSWEEP_EXTRA_PMUS= C:/EPRI_Ckt7_DER_Project/Electrical_PMU_Deployment/electrical_deployment.csv
+   DGSWEEP_RAWNAME   = .../Electrical_Comparison/raw/raw_electrical_{d}DG.csv
+   DGSWEEP_LATNAME   = .../Electrical_Comparison/raw/lateral_currents_electrical_{d}DG.csv
+   ```
+   Check exactly how the topology chat invoked it (its log / build script) and mirror that.
+4. **Validate:** fault_id / fault_line / fault_frac / load_L1 / caps identical to `raw_both_{d}DG.csv`,
+   and all **baseline PMU columns identical** to `raw_both_{d}DG.csv`. Same for the lateral currents.
+5. Build `results_electrical_7PMU_{d}DG_{dp}pct.csv` (4 DER x 5 dropouts) with the copied build script.
+   Change only the deployment inputs.
+6. Evaluate with the copied eval script against the **existing** baseline datasets: zone and type
+   accuracy, distance MAE / median (per-section and substation-referenced), per-zone accuracy (arms
+   especially), analytic estimate.
+7. Report side by side by DER level and dropout: **baseline vs topology vs electrical**.
 
 ## 8. Decisions already confirmed by the user
 
