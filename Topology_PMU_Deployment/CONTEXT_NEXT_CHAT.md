@@ -172,9 +172,10 @@ Known properties of the topology set (expected, do not "fix" them):
    **Recommend** an added deployment-independent target: conductor distance from the substation to
    the fault point (from fault_line + fault_frac), computed identically for both. Analytic-formula
    coverage also differs by chain.
-6. **Renamed shipped file.** `Final data set/8PMU/0DG/010pct/results.csv` was renamed on disk to
-   `results_8PMU_0DG_10pct.csv`. Its content is byte-identical to the committed version, but every
-   script expects `results.csv`. Git shows it as deleted plus untracked. Ask the user before renaming it back.
+6. **Naming convention (user's requirement): see section 6a.** The shipped file
+   `Final data set/8PMU/0DG/010pct/results.csv` has been renamed by the user to
+   `results_8PMU_0DG_10pct.csv` (byte-identical) to follow it. Existing scripts still open
+   `results.csv`, so make new scripts read the descriptive names rather than renaming the file back.
 7. **Git index.** About 320 deletions plus a `.gitignore` change are staged from an older cleanup
    (RFI / k-run files). They are not part of this work. Commit only the files you change, with
    explicit paths.
@@ -183,13 +184,49 @@ Known properties of the topology set (expected, do not "fix" them):
 
 ---
 
+## 6a. File naming: every result file must say what it is
+
+The user requires that every output file is named by **what produced it**, so no two configurations
+can ever share or overwrite a generic `results.csv`. Name every file with all the dimensions that
+define it, in this order:
+
+```
+{kind}_{deployment}_{n}PMU_{d}DG_{dp}pct.{ext}
+```
+
+| Field | Values |
+|---|---|
+| `kind` | `raw`, `lateral_currents`, `results` (feature dataset), `metrics`, `predictions`, `fig_...` |
+| `deployment` | `baseline` or `topology` |
+| `n` | PMU count, e.g. `7` |
+| `d` | DER units: `0`, `1`, `2`, `3` (= 0 / 29 / 58 / 86% of feeder peak) |
+| `dp` | smart-meter dropout: `10`, `20`, `50`, `80`, `100` (no zero-padding) |
+
+Examples:
+
+- `raw_both_3DG.csv`: one simulation run recording both deployments (no PMU/dropout fields, since
+  those are applied later)
+- `lateral_currents_3DG.csv`
+- `results_topology_7PMU_3DG_50pct.csv`, `results_baseline_7PMU_3DG_50pct.csv`
+- `metrics_topology_7PMU_3DG_50pct.csv`
+- `fig_zone_accuracy_topology_vs_baseline_7PMU_3DG_50pct.pdf`
+
+Rules:
+
+- Drop a field only when the file genuinely doesn't depend on it, and say so with a word like `both`.
+- Write to a **new** output folder (e.g. `Realistic_Simulation/PMU_dataset_v2/Topology_Comparison/`).
+  Never write into or overwrite `Final data set/`.
+- The shipped `Final data set` follows the user's pattern `results_{n}PMU_{d}DG_{dp}pct.csv`
+  (one file renamed so far). New baseline files add the `baseline_` deployment tag.
+
 ## 6. Suggested plan for the next chat
 
 1. Re-run `dgsweep_fault_raw.py` for 0-3 DG, recording baseline PMU_LINES (unchanged) plus T mount
    lines at their upstream terminals, same env vars, new output folder.
 2. Validate: 2000 events, same fault_id / fault_line / fault_frac / load_L1 / caps as existing raw;
    baseline PMU columns identical.
-3. Build the 7-PMU baseline (8-PMU minus PMU18) and the 7-PMU topology datasets with the same
+3. Build the 7-PMU baseline (8-PMU minus PMU18) and the 7-PMU topology datasets, **named per
+   section 6a**, with the same
    `prep()`/`write()` logic, same zones, fuses, meters, dropouts. Topology geometry uses its own chain
    and pairs, with measurement points at the upstream bus of each mount line.
 4. Sanity check: rebuilt baseline 8PMU/3DG/050pct must equal the shipped file (bit-identical).
