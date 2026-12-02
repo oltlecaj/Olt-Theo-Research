@@ -95,6 +95,18 @@ CT_RATINGS = {
     "PMU19":  200,
 }
 
+# Optional CT saturation model. None -> disabled (default; the shipped datasets
+# are built with this off). Set to a dict to enable, e.g.
+#     CT_SAT = {"K": 3.0, "E": 0.10, "ANG": 20.0}
+#   K   threshold in multiples of rated current. 3x = a C400 CT (20x symmetrical)
+#       derated by (1 + X/R) at a distribution X/R ~ 6, per IEEE C37.110.
+#   E   ratio error once saturated; magnitude reads LOW by this fraction.
+#       0.10 = the ANSI C-class error at the accuracy limit.
+#   ANG degrees of phase advance once saturated; a saturated CT reads EARLY.
+# Both are applied as a BIAS (a shift of the reading), not as extra scatter,
+# because saturation is a systematic error, not a random one.
+CT_SAT = None
+
 SM_SIGMA     = 0.005 / 3    # ANSI C12.20 Class 0.5
 DROPOUT_RATE = 0.10
 
@@ -584,6 +596,16 @@ def apply_noise_to_raw(raw, pmu_labels, sm_ids, seed):
                 scale = 1.0 - np.log10(p)                    # 1.0 -> 2.0
                 s_mag = np.sqrt((0.003 * scale / 3.0)**2 + TVE_COMP**2) * np.abs(m)
                 s_ang = np.degrees(np.sqrt((CTVT_ANG_1SIG * scale)**2 + TVE_COMP**2))
+                if CT_SAT is not None:
+                    # Effective threshold varies per reading: how much DC offset a
+                    # fault carries depends on the inception angle, which is random.
+                    pu    = np.abs(m) / rated
+                    K_eff = CT_SAT["K"] * rng.uniform(0.6, 1.8, size=np.shape(pu))
+                    sat   = np.isfinite(pu) & (pu > K_eff)
+                    m     = np.where(sat, m * (1.0 - CT_SAT["E"]), m)   # reads low
+                    g     = np.where(sat, g + CT_SAT["ANG"], g)         # reads early
+                    s_mag = np.where(sat, CT_SAT["E"] / 3.0 * np.abs(m), s_mag)
+                    s_ang = np.where(sat, CT_SAT["ANG"] / 3.0, s_ang)
                 out[mcol] = _noise_arr(m, s_mag, rng)
                 out[acol] = _noise_arr(g, np.where(np.isnan(g), np.nan, s_ang), rng)
 
