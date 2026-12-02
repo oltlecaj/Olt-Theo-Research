@@ -1,0 +1,83 @@
+﻿====================================================================================
+E13 — PLACEMENT SUBSETS, 15 x 6PMU from the 8PMU pool, 10 seeds x 5-fold OOF
+====================================================================================
+  0DG  PMU 2-4-5-8-9-11     zone 0.6102 ± 0.0052  dist  177.5 ± 1.9 m   [140s, total 141s]
+  0DG  PMU 2-4-5-8-11-17    zone 0.6396 ± 0.0065  dist  168.8 ± 1.4 m   [180s, total 320s]
+  0DG  PMU 2-4-5-8-11-18    zone 0.6321 ± 0.0058  dist  170.2 ± 1.0 m   [185s, total 505s]  <- baseline
+  0DG  PMU 2-4-5-9-11-17    zone 0.6421 ± 0.0056  dist  164.3 ± 0.9 m   [187s, total 692s]
+  0DG  PMU 2-4-5-9-11-18    zone 0.6336 ± 0.0054  dist  165.7 ± 1.5 m   [192s, total 884s]
+  0DG  PMU 2-4-5-11-17-18   zone 0.6153 ± 0.0046  dist  181.5 ± 2.4 m   [188s, total 1072s]
+  0DG  PMU 2-4-8-9-11-17    zone 0.6311 ± 0.0037  dist  170.8 ± 1.7 m   [187s, total 1259s]
+  0DG  PMU 2-4-8-9-11-18    zone 0.6237 ± 0.0056  dist  174.6 ± 1.7 m   [188s, total 1447s]
+  0DG  PMU 2-4-8-11-17-18   zone 0.6169 ± 0.0063  dist  180.1 ± 1.7 m   [188s, total 1635s]
+  0DG  PMU 2-4-9-11-17-18   zone 0.6173 ± 0.0044  dist  175.6 ± 1.5 m   [187s, total 1822s]
+  0DG  PMU 2-5-8-9-11-17    zone 0.6202 ± 0.0065  dist  166.4 ± 1.5 m   [187s, total 2009s]
+  0DG  PMU 2-5-8-9-11-18    zone 0.6108 ± 0.0045  dist  167.5 ± 1.9 m   [186s, total 2195s]
+  0DG  PMU 2-5-8-11-17-18   zone 0.5990 ± 0.0051  dist  173.4 ± 1.7 m   [186s, total 2381s]
+  0DG  PMU 2-5-9-11-17-18   zone 0.6032 ± 0.0058  dist  167.6 ± 2.5 m   [186s, total 2567s]
+  0DG  PMU 2-8-9-11-17-18   zone 0.5931 ± 0.0048  dist  185.8 ± 1.8 m   [186s, total 2753s]
+  1DG  PMU 2-4-5-8-9-11     zone 0.6257 ± 0.0051  dist  172.0 ± 2.1 m   [186s, total 2940s]
+  1DG  PMU 2-4-5-8-11-17    zone 0.6589 ± 0.0063  dist  164.1 ± 2.2 m   [186s, total 3125s]
+  1DG  PMU 2-4-5-8-11-18    zone 0.6496 ± 0.0058  dist  164.9 ± 2.0 m   [186s, total 3311s]  <- baseline
+  1DG  PMU 2-4-5-9-11-17    zone 0.6576 ± 0.0087  dist  158.3 ± 1.6 m   [186s, total 3497s]
+  1DG  PMU 2-4-5-9-11-18    zone 0.6499 ± 0.0065  dist  160.1 ± 1.5 m   [186s, total 3683s]
+  1DG  PMU 2-4-5-11-17-18   zone 0.6297 ± 0.0050  dist  177.5 ± 2.5 m   [187s, total 3870s]
+  1DG  PMU 2-4-8-9-11-17    zone 0.6438 ± 0.0052  dist  161.3 ± 1.8 m   [186s, total 4056s]
+  1DG  PMU 2-4-8-9-11-18    zone 0.6386 ± 0.0053  dist  163.2 ± 1.7 m   [186s, total 4242s]
+  1DG  PMU 2-4-8-11-17-18   zone 0.6289 ± 0.0047  dist  172.6 ± 2.0 m   [187s, total 4429s]
+  1DG  PMU 2-4-9-11-17-18   zone 0.6322 ± 0.0067  dist  163.0 ± 1.5 m   [187s, total 4616s]
+  1DG  PMU 2-5-8-9-11-17    zone 0.6331 ± 0.0049  dist  158.3 ± 2.1 m   [187s, total 4803s]
+  1DG  PMU 2-5-8-9-11-18    zone 0.6240 ± 0.0041  dist  160.7 ± 2.6 m   [187s, total 4990s]
+  1DG  PMU 2-5-8-11-17-18   zone 0.6149 ± 0.0041  dist  165.6 ± 2.3 m   [186s, total 5176s]
+  1DG  PMU 2-5-9-11-17-18   zone 0.6170 ± 0.0046  dist  160.8 ± 2.1 m   [187s, total 5363s]
+  1DG  PMU 2-8-9-11-17-18   zone 0.6092 ± 0.0045  dist  172.0 ± 1.9 m   [187s, total 5550s]
+  2DG  PMU 2-4-5-8-9-11     zone 0.6449 ± 0.0054  dist  154.5 ± 2.1 m   [187s, total 5737s]
+  2DG  PMU 2-4-5-8-11-17    zone 0.6798 ± 0.0057  dist  151.0 ± 1.9 m   [186s, total 5923s]
+  2DG  PMU 2-4-5-8-11-18    zone 0.6720 ± 0.0038  dist  151.6 ± 1.9 m   [187s, total 6110s]  <- baseline
+  2DG  PMU 2-4-5-9-11-17    zone 0.6747 ± 0.0068  dist  141.8 ± 1.7 m   [193s, total 6304s]
+  2DG  PMU 2-4-5-9-11-18    zone 0.6687 ± 0.0046  dist  143.0 ± 1.6 m   [187s, total 6490s]
+  2DG  PMU 2-4-5-11-17-18   zone 0.6505 ± 0.0062  dist  160.8 ± 1.9 m   [189s, total 6679s]
+  2DG  PMU 2-4-8-9-11-17    zone 0.6618 ± 0.0047  dist  146.6 ± 1.6 m   [186s, total 6865s]
+  2DG  PMU 2-4-8-9-11-18    zone 0.6573 ± 0.0061  dist  148.5 ± 1.7 m   [186s, total 7051s]
+  2DG  PMU 2-4-8-11-17-18   zone 0.6471 ± 0.0064  dist  160.0 ± 2.0 m   [189s, total 7239s]
+  2DG  PMU 2-4-9-11-17-18   zone 0.6487 ± 0.0048  dist  148.1 ± 1.5 m   [187s, total 7426s]
+  2DG  PMU 2-5-8-9-11-17    zone 0.6546 ± 0.0056  dist  142.6 ± 1.5 m   [191s, total 7617s]
+  2DG  PMU 2-5-8-9-11-18    zone 0.6475 ± 0.0036  dist  145.1 ± 2.1 m   [191s, total 7808s]
+  2DG  PMU 2-5-8-11-17-18   zone 0.6410 ± 0.0039  dist  152.9 ± 2.0 m   [187s, total 7995s]
+  2DG  PMU 2-5-9-11-17-18   zone 0.6386 ± 0.0047  dist  144.1 ± 1.7 m   [187s, total 8182s]
+  2DG  PMU 2-8-9-11-17-18   zone 0.6233 ± 0.0050  dist  160.0 ± 1.8 m   [194s, total 8376s]
+  3DG  PMU 2-4-5-8-9-11     zone 0.6452 ± 0.0047  dist  155.7 ± 1.5 m   [187s, total 8563s]
+  3DG  PMU 2-4-5-8-11-17    zone 0.6787 ± 0.0039  dist  151.6 ± 2.6 m   [186s, total 8749s]
+  3DG  PMU 2-4-5-8-11-18    zone 0.6746 ± 0.0064  dist  153.6 ± 1.8 m   [201s, total 8950s]  <- baseline
+  3DG  PMU 2-4-5-9-11-17    zone 0.6733 ± 0.0065  dist  140.4 ± 1.3 m   [193s, total 9143s]
+  3DG  PMU 2-4-5-9-11-18    zone 0.6671 ± 0.0071  dist  143.8 ± 0.9 m   [193s, total 9337s]
+====================================================================================
+E13 — PLACEMENT SUBSETS, 15 x 6PMU from the 8PMU pool, 10 seeds x 5-fold OOF
+====================================================================================
+  resuming — 50 configs already in e13_long.csv
+  3DG  PMU 2-4-5-11-17-18   zone 0.6478 ± 0.0036  dist  161.1 ± 1.3 m   [169s, total 169s]
+  3DG  PMU 2-4-8-9-11-17    zone 0.6619 ± 0.0042  dist  146.1 ± 1.9 m   [160s, total 330s]
+  3DG  PMU 2-4-8-9-11-18    zone 0.6574 ± 0.0043  dist  149.5 ± 1.8 m   [199s, total 528s]
+====================================================================================
+E13 — PLACEMENT SUBSETS, 15 x 6PMU from the 8PMU pool, 10 seeds x 5-fold OOF
+====================================================================================
+  resuming — 53 configs already in e13_long.csv
+  3DG  PMU 2-4-8-11-17-18   zone 0.6518 ± 0.0062  dist  159.3 ± 1.5 m   [151s, total 151s]
+  3DG  PMU 2-4-9-11-17-18   zone 0.6467 ± 0.0069  dist  147.2 ± 2.3 m   [155s, total 307s]
+  3DG  PMU 2-5-8-9-11-17    zone 0.6578 ± 0.0066  dist  141.9 ± 1.4 m   [159s, total 466s]
+  3DG  PMU 2-5-8-9-11-18    zone 0.6522 ± 0.0069  dist  146.6 ± 1.5 m   [158s, total 624s]
+  3DG  PMU 2-5-8-11-17-18   zone 0.6456 ± 0.0072  dist  152.8 ± 2.1 m   [153s, total 777s]
+  3DG  PMU 2-5-9-11-17-18   zone 0.6436 ± 0.0042  dist  142.8 ± 1.6 m   [165s, total 942s]
+  3DG  PMU 2-8-9-11-17-18   zone 0.6261 ± 0.0038  dist  158.6 ± 1.2 m   [167s, total 1109s]
+
+spread across placements vs seed noise
+  distance_abs 0DG  best 185.7787  worst 164.3000  range 21.4787  baseline 170.1786 (rank 7/15)  mean seed std 1.6674
+  distance_abs 1DG  best 177.4942  worst 158.3096  range 19.1846  baseline 164.8700 (rank 10/15)  mean seed std 1.9962
+  distance_abs 2DG  best 160.7521  worst 141.7911  range 18.9610  baseline 151.5816 (rank 10/15)  mean seed std 1.8022
+  distance_abs 3DG  best 161.0922  worst 140.4293  range 20.6629  baseline 153.6487 (rank 11/15)  mean seed std 1.6361
+  zone         0DG  best 0.6421  worst 0.5931  range 0.0490  baseline 0.6321 (rank 4/15)  mean seed std 0.0053
+  zone         1DG  best 0.6589  worst 0.6092  range 0.0497  baseline 0.6496 (rank 4/15)  mean seed std 0.0054
+  zone         2DG  best 0.6798  worst 0.6234  range 0.0564  baseline 0.6720 (rank 3/15)  mean seed std 0.0052
+  zone         3DG  best 0.6787  worst 0.6261  range 0.0526  baseline 0.6746 (rank 2/15)  mean seed std 0.0055
+
+done in 1109s -> e13_long.csv, e13_summary.csv

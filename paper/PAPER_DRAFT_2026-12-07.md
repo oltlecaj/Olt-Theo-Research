@@ -1,0 +1,457 @@
+# Robustness of Machine-Learning Fault Localization in DER-Rich Distribution Feeders Under Sparse PMU Sensing
+
+Olt Lecaj (Student Member IEEE), Theodore Lodge (Student Member IEEE)
+School of Engineering, Manhattan University, Bronx, New York
+
+*Working draft for 2026-12-07 (action plan step 5). Merges `PAPER_DRAFT_2026-09-08.md`
+(Secs. I–III) with `RESULTS_DISCUSSION_DRAFT.md` (Secs. IV–VI). Setup facts follow
+`SETUP_REFERENCE.md`; every result number is from `CANONICAL_NUMBERS.md` (E12) or E13/E14.
+Items in [brackets] are open for the authors. Title is a placeholder matching the
+11-19 framing.*
+
+## Abstract
+
+Distributed energy resources (DER) change the fault currents that feeder fault-location
+methods rely on. We evaluate a PMU-only machine-learning pipeline for fault-zone
+identification, distance estimation and fault-type classification on the EPRI Ckt7 feeder
+(12.47 kV) with 0–3 synchronous generators (0–91 % of peak load), 1–8 PMUs, stochastic
+load and instrument noise per IEEE C57.13 and IEC/IEEE 60255-118-1, over 2,000 faults per
+configuration and 10 random seeds. With 6 PMUs at the highest DER level, a Random Forest
+identifies the faulted zone among 16 in 67.5 % of events (93.4 % top-3, 9.0 % majority
+baseline), and gradient boosting estimates fault distance with a 80 m mean absolute error,
+3.3× lower than a classical two-ended impedance estimator on the same events. Fault
+resistance is the main limit: bolted faults are located correctly in about 90 % of cases,
+288 Ω faults in 44 %. Adding DER improves the learned models, mostly on high-impedance
+faults, and degrades the two-ended estimator by 86 %; both effects are concentrated in
+faults upstream of the DER, where DER back-feed raises the current at intermediate PMUs.
+Because the models use PMU channels only, results are unaffected by smart-meter
+communication loss.
+
+Keywords—fault location, distributed energy resources, phasor measurement units, machine
+learning, high-impedance faults
+
+## I. Introduction
+
+[Amin's 11-18 email reviewed a *revised* introduction from Olt that is not in this repo.
+If that version exists, it replaces this section; keep only the contributions paragraph
+below, whose numbers are current.]
+
+DER integration has grown rapidly due to the increase of power demand from data center
+infrastructure and electrification. Traditional T&D methods are unable to meet the power
+demands due to the capital-heavy costs and prolonged time consumption to build it.
+Decarbonization, nearby power supply, lower customer bills, and resilience to the grid are
+all made possible through DERs [1]. Additionally, the global DER market is projected to
+grow at a compound annual rate of 12.4% through 2035 [2]. This growth places generation
+sources throughout the distribution network, in locations where protection schemes were
+designed assuming no generation exists at all.
+
+Present protection schemes are coordinated according to unidirectional power flow. During
+a short-circuit fault the power from the substation will flow towards the fault where
+interruption devices are expected to isolate this fault. DERs introduce bidirectional
+current flow that can compromise the coordination of the interruption devices by
+desensitizing or tripping relays, fuses, and circuit breakers [3]. The amount of DER a
+feeder can accommodate at once without adverse effects is known as hosting capacity [4].
+The data in this research ranges from 0% to 91% DER penetration of feeder peak demand,
+where localization and time overcurrent schemes become more challenging with increasing
+penetration, and interruption devices can leave faults uncleared entirely [5]. A fix for
+the fault localization and classification challenge is highly desirable to utilities,
+since it shortens the service-restoration timeline.
+
+Previous research takes on inverter-based DERs which are low in magnitude of current,
+approximately 1.0 to 1.2 p.u. of device specification [6]. The DER simulated in this
+research is the natural gas synchronous generator. Unlike inverter-based DERs,
+synchronous generators are limited only by their subtransient reactance. The Caterpillar
+3520 modelled here has X"d = 0.156 p.u. [7], within the 0.15–0.25 p.u. range typical of
+salient-pole synchronous machines [8]. This yields approximately 3.7 times rated (346 A) at
+the point of connection to the feeder, which is three times the contribution of an
+equivalent rated inverter. A high current signature will make time coordination of
+interruption devices difficult, where devices will trip unexpectedly.
+
+Literature reports accuracy over 95%, obtained under fixed load, noise-free measurement,
+and full observability. Under such conditions, localization and classification becomes
+nearly deterministic, and a high accuracy reflects the tractability of the problem rather
+than the quality of the method. [Amin: cite the specific papers behind this claim.] Under
+realistic conditions, measurement units would face stochastic loads, electrical noise,
+minimal observability, sparse data, and discrepancies in measurement unit accuracy. This
+paper characterizes machine learning performance for fault zone identification, type
+classification, and distance estimation under conditions representative of a deployed
+feeder. Realism is imposed along five dimensions: stochastic load variation through a
+two-layer customer model; instrument error compliant with IEEE C57.13 and IEC/IEEE
+60255-118-1; sparse sensor deployment at 1 to 8 PMUs rather than full observability; DER
+penetration from 0 to 91%; and time-based protective device operation using published TCC
+melting characteristics. The study is conducted on the EPRI Ckt7 feeder (12.47 kV, 867
+customers) in OpenDSS across 2,000 simulated fault events per configuration.
+
+The contributions are as follows. First, fault zone identification accuracy is quantified
+across sparse PMU budgets, reaching 60.6 %, 67.5 % and 69.0 % at 4, 6 and 8 PMUs against a
+9.0 % majority baseline, with a breakdown by fault resistance. Second, learned distance
+estimation is compared against the classical two-ended impedance formulation on identical
+events (80 m vs 278 m mean absolute error at 6 PMUs), and the opposite responses of the two
+to DER penetration are traced to faults upstream of the DER. Third, the sensitivity of
+zone and distance accuracy to PMU placement is measured at a fixed budget of six PMUs.
+Because these results are obtained under degraded conditions, they are not directly
+comparable to accuracies reported under idealized simulation; they are intended to
+characterize achievable performance rather than to maximize a benchmark score.
+
+The remainder of this paper is organized as follows. Section II reviews prior work.
+Section III presents the feeder model, measurements, fault scenarios, analytic baseline
+and learning setup. Section IV presents the results, Section V discusses them, and
+Section VI concludes.
+
+## II. Previous Research
+
+[Amin: literature support for the gap claims (zone definitions, PMU placement under DER).
+Add placement references here.]
+
+Prior studies have explored various approaches for fault detection and classification in
+distribution systems. [9] proposes a machine-learning-based method, specifically an
+EMD-SVM/SVR approach for fault detection, classification, and localization in
+renewable-integrated distribution systems using single-end substation measurements. [10]
+proposes a fault detection scheme in dc distribution networks using adaptive boosting,
+while also addressing the distributed generation problem; the method is not applied to ac
+networks. [11] proposes a traveling-wave-based fault location approach on the IEEE 34-node
+system, feeding Karrenbauer- and discrete-wavelet-transformed current and voltage
+measurements into a Random Forest. Traveling-wave approaches require transient,
+high-sample-rate data and do not apply to steady-state phasor measurements. [12] uses the
+IEEE 34-bus feeder to locate faults and classify fault types with an SVM, using per-phase
+voltage and current magnitudes, voltage phase angles, and fault impedances from
+time-domain simulations at multiple nodes. Unlike [11], the approach is data-driven rather
+than wave-based, but both rely on time-domain simulation. Phase-angle variations between
+buses were most informative for zone localization, and voltage magnitude imbalance and
+fault impedance for fault identification. [13] uses CTs across the feeder to locate faults
+by comparing pre- and post-fault current magnitudes in each section, and a discrete
+Fourier transform to classify the fault type, again from time-domain simulations. [14]
+locates faults from smart-meter voltage deviations and short-circuit theory, with and
+without outage mapping, and shows that localization is possible without synchronized
+phasor measurements; it does not use machine learning. [15] extracts frequency harmonics
+from micro-PMUs on the IEEE 11-node feeder with DGs and locates faults from voltage data
+alone with an SVM, at about 96 % accuracy.
+
+## III. Methodology
+
+### A. Test Feeder, Load Model, and DER
+
+The test feeder is the EPRI Ckt7 distribution system (12.47 kV, 1,255 buses, 867
+customers). Unlike the common IEEE test feeders, it includes real-world geometry and load
+allocation. Customer load demand is given by (1).
+
+    Load_i = base_i x L_1 x L_2,i                                    (1)
+
+base_i is the customer's base demand, L_1 is a global multiplier representing time of day,
+drawn per event from U(0.2, 1.1), and L_2,i is a per-customer multiplier drawn
+independently from U(0.8, 1.2).
+
+The DER is a 1.6 MW / 2.0 MVA natural gas synchronous generator (Caterpillar 3520)
+connected through a 5.75 % step-up transformer. It is modelled as a voltage source with
+EMF = V_1 + I_1 · Z", where V_1 and I_1 are the pre-fault terminal voltage and current and
+Z" = 0.0019 + j0.0180 Ω is the subtransient impedance; the EMF is recomputed per event from
+the pre-fault operating point. Up to three generators are connected at buses 181991,
+181935 and 181980, giving 0, 30, 61 and 91 % of feeder peak demand. All three join the
+trunk between PMU5 and PMU8, 1.48–1.90 km from PMU2.
+
+### B. Measurement Units
+
+PMUs are placed on 8 of 19 recorded line sections (Table I). Deployments are nested:
+1 PMU = {PMU2}; 2 = {2, 11}; 3 = {2, 8, 11}; 4 = {2, 4, 8, 11}; 6 = {2, 4, 5, 8, 11, 18};
+8 = {2, 4, 5, 8, 9, 11, 17, 18}. The candidate sites come from an earlier sensor study on
+this feeder; of its 20 monitored locations, two coincided, leaving 19 distinct sites.
+The PMU sets were built by greedy forward selection: starting from the substation PMU,
+sensors were added one at a time, each time choosing the site that most increased zone
+accuracy. The 4-, 6- and 8-PMU cases are therefore stages of a single build-out, not
+independently optimized designs, and greedy selection does not guarantee the best set
+of any size. Sensitivity to this choice is examined in Sec. IV-E.
+
+| PMU | Line | On trunk | km from PMU2 (trunk join) | Peak current | CT ratio | Deployments |
+|---|---|---|---|---|---|---|
+| PMU2 | 298366 | yes | 0.159 | 298 A | 600:5 | 1, 2, 3, 4, 6, 8 |
+| PMU4 | 157152 | yes | 0.887 | 234 A | 400:5 | 4, 6, 8 |
+| PMU5 | 157168 | yes | 1.336 | 223 A | 400:5 | 6, 8 |
+| PMU8 | 175060 | yes | 2.025 | 56 A | 100:5 | 3, 4, 6, 8 |
+| PMU9 | 175064 | yes | 2.449 | 29 A | 50:5 | 8 |
+| PMU11 | 175087 | yes | 2.773 | 23 A | 50:5 | 2, 3, 4, 6, 8 |
+| PMU17 | 262345 | no | 1.843 | 35 A | 50:5 | 8 |
+| PMU18 | 174952 | no | 1.843 | 29 A | 50:5 | 6, 8 |
+
+Table I. PMU sites and CT ratings. [Column "km": trunk-join distance. Check whether to
+measure from substation or PMU2.]
+
+CT ratios were set to I_peak/0.7, rounded up to standard ratios. Each PMU reports voltage
+and current magnitudes and angles from current and voltage transformers on every phase
+with a GPS time reference. Instrument transformers are modelled to IEEE C57.13-2016 Class
+0.3, and synchrophasor reporting to IEC/IEEE 60255-118-1-2018.
+
+- Total vector error (TVE): 0.3 %, split equally between magnitude and angle
+- Voltage transformer accuracy: ±0.3 %
+- Current transformer magnitude accuracy: Equation (2)
+
+    Error = 0.3% x (1 - log_10(p))                                   (2)
+
+where p = I_PMU / I_rated. IEEE C57.13-2016 specifies Class 0.3 accuracy at two loading
+points: ±0.3 % at rated current and ±0.6 % at 10 % of rating. Equation (2) interpolates
+logarithmically between them, since ratio error grows as measured current falls relative
+to the transformer's rating. Values of p are clamped at 0.1, so error below 10 % of rated
+current is held at the 10 % value rather than extrapolated; this is mildly optimistic at
+low loading, and approximately 8 % of readings fall in this range.
+
+Smart meters (ANSI C12.20 Class 0.5) are simulated at all 867 customers but are not used by
+the models; Sec. IV confirms the pipeline is therefore unaffected by meter dropout.
+
+### C. Protection and Fault Scenarios
+
+The feeder is protected with 20 fuses on laterals of the main trunk and 28 fuses on
+sub-laterals, sized at 2.5× lateral peak current and rounded up to standard EEI-NEMA
+T-links. Each lateral fuse is sized at 2× its sub-lateral fuse so that the sub-lateral fuse
+blows first.
+
+A fuse blows when its TCC melt time is shorter than the clearing time, set to a constant
+0.5 s. IEEE 1547 requires the DER to disconnect within 0.16 s, preventing DERs from
+blowing fuses downstream of the fault.
+
+The same 2,000 fault events (location, type and resistance) are simulated in every PMU ×
+DER configuration, so all comparisons across DER level and PMU count are paired. 29.7 % of
+faults lie on the trunk, the rest on laterals.
+
+| Fault class | Resistance | Families | Events |
+|---|---|---|---|
+| Bolted | 0.5 Ω to ground | SLG, LLG | 450 |
+| Arc | 2 Ω phase-phase | LL, 3φ | 400 |
+| Wet grass | 144 Ω to ground | SLG, LLG | 575 |
+| Dry grass | 288 Ω to ground | SLG, LLG | 575 |
+
+Table II. Fault classes. By family: SLG 1,400 (≈467 per phase), LL 300, LLG 200, 3φ 100;
+10 fault-type classes in total.
+
+### D. Zones and the Analytic Baseline
+
+The feeder is divided into 16 connected zones of approximately equal length (0.50–1.10
+km, 54–181 events each; majority baseline 9.0 %). Zone 16 holds the 139 faults on lines
+outside the two-ended PMU chain, which have no bounding PMU pair and hence no distance
+label. [Amin: justify equal-length zones; a relabeling sensitivity check needs no new
+simulation.]
+
+A two-ended impedance estimator [16] serves as the conventional baseline. For a fault
+between PMU_A and PMU_B on a section of length L and per-unit-length impedance Z_L, the
+voltage at the fault seen from each end is
+
+    V_f = V_1 - I_1 · Z_L · d                                        (3)
+    V_f = V_2 - I_2 · Z_L · (L - d)                                  (4)
+
+Equating (3) and (4) gives the apparent impedance from PMU_A to the fault,
+
+    Z_AF = Z_L · d = [V_1 - V_2 + I_2 · Z_L · L] / (I_1 + I_2)       (5)
+
+using positive-sequence phasors. Distance is obtained from the reactance X_AF = Im(Z_AF),
+mapped to kilometres through the cumulative reactance of the path from PMU_A, which
+allows for conductor changes along the section. Fault resistance adds mainly to the real
+part of Z_AF, so the reactance is the less biased of the two for resistive faults. The
+residual Im(Z_AF / z̄), with z̄ the section's average impedance per km, measures how far the
+apparent impedance departs from the line model; it reflects DER injection, tapped loads
+and noise that (3)–(4) neglect, and is retained as a learning feature. Bounding pairs are 2-4, 4-8, 8-11 (4 PMU); 2-4, 4-5, 5-8, 8-11
+(6 PMU); 2-4, 4-5, 5-8, 8-9, 9-11 (8 PMU).
+
+### E. Learning Models and Evaluation
+
+Zone identification uses 12 sequence-component features per PMU (pre-fault and during-
+fault magnitudes and angle changes); fault-type classification uses all 31 recorded
+features per PMU. A Random Forest (RF) classifies zone and fault type, with an SVM as
+baseline; a Histogram Gradient Boosting (HGB) regressor estimates distance from the near
+PMU of the bounding pair. Hyperparameters were tuned once on a designated configuration
+and frozen for all others. All results are 5-fold out-of-fold predictions (stratified for
+classification), repeated over seeds 42–51 and reported as mean ± seed standard deviation.
+Metrics: zone accuracy, top-3 accuracy, macro-F1; distance MAE, median and relative MAE.
+
+## IV. Results
+
+The headline configuration is 3 DG (91 % of peak load). Because the models use PMU
+channels only, every result is unchanged across the 10–80 % smart-meter dropout sweep.
+
+### A. Zone Identification
+
+Table III gives 16-zone accuracy for the RF classifier against the SVM baseline. With a
+single substation PMU the RF identifies the faulted zone in 42.0 ± 0.6 % of events,
+already 4.6× the 9.0 % majority baseline. Accuracy rises to 60.6 ± 0.4 %, 67.5 ± 0.6 % and
+69.0 ± 0.5 % at 4, 6 and 8 PMUs. The gain flattens after 6 PMUs (+1.5 points from 6 to 8,
+against +6.9 from 4 to 6). Top-3 accuracy reaches 93.4 ± 0.3 % at 6 PMUs: when the RF's
+first choice is wrong, the true zone is usually an adjacent one, which still narrows a
+crew's patrol to a few zones. The RF outperforms the SVM at every PMU count, and its margin
+grows with sensor count (+8.0 points at 1 PMU, +14.0 at 8).
+
+| PMU | RF accuracy | top-3 | macro-F1 | SVM accuracy |
+|---|---|---|---|---|
+| 1 | 42.0 ± 0.6 % | 70.5 ± 0.4 % | 40.8 ± 0.7 % | 34.0 ± 0.4 % |
+| 2 | 55.2 ± 0.6 % | 79.8 ± 0.5 % | 54.4 ± 0.6 % | 49.3 ± 0.2 % |
+| 3 | 57.5 ± 0.5 % | 85.6 ± 0.7 % | 56.2 ± 0.6 % | 50.2 ± 0.3 % |
+| 4 | 60.6 ± 0.4 % | 89.5 ± 0.6 % | 59.5 ± 0.4 % | 51.0 ± 0.4 % |
+| 6 | 67.5 ± 0.6 % | 93.4 ± 0.3 % | 68.1 ± 0.7 % | 54.1 ± 0.3 % |
+| 8 | 69.0 ± 0.5 % | 93.8 ± 0.4 % | 69.5 ± 0.5 % | 55.0 ± 0.3 % |
+
+Table III. 16-zone identification, 3 DG (10 seeds).
+
+The RF classifies zone 16 almost perfectly. Excluding it, 6-PMU accuracy is 65.0 ± 0.7 %
+(8 PMU: 66.7 ± 0.5 %); the ordering across PMU counts is unchanged.
+
+**Effect of DER.** Zone accuracy *increases* with DER penetration at every PMU count:
+from 63.2 % (0 DG) to 67.5 % (3 DG) at 6 PMUs, and by +2.8 to +7.7 points across all
+deployments. Each increase exceeds twice the seed standard deviation. The largest gain
+is at 1 PMU (+7.7 points), where the substation measurement alone has the least
+information to begin with. The gain is almost entirely on high-impedance faults (Sec.
+IV-B); bolted-fault accuracy changes by at most 1.2 points at 2 PMUs or more.
+
+### B. Dependence on Fault Resistance
+
+Fault resistance dominates zone accuracy. For single-line-to-ground faults at 6 PMUs,
+accuracy is 89.6 ± 0.9 % for bolted faults (0.5 Ω), 52.3 ± 0.5 % for wet-grass faults
+(144 Ω) and 44.3 ± 1.8 % for dry-grass faults (288 Ω). The same ordering holds at every
+PMU count. Adding sensors helps the high-impedance classes most: from 4 to 8 PMUs,
+dry-grass accuracy rises by 11.6 points, bolted by 7.4 points.
+
+DER also helps the high-impedance classes most. At 6 PMUs, going from 0 to 3 DG raises
+wet-grass accuracy from 44.6 ± 1.0 % to 52.3 ± 0.5 % and dry-grass from 39.0 ± 1.4 % to
+44.3 ± 1.8 %, while bolted moves from 88.4 % to 89.6 %. With a single substation PMU the
+wet-grass gain is 17.5 points (14.2 → 31.7 %). High-impedance faults are also the hardest
+to locate in distance: at 6 PMUs and 3 DG the HGB MAE is 229 m (wet grass) and 242 m (dry
+grass) against 43 m for bolted faults. Fewer PMUs hurt these classes disproportionately:
+below 4 PMUs their MAE exceeds 500 m.
+
+### C. Distance Estimation
+
+The HGB regressor estimates distance from the nearest upstream reference PMU. At 3 DG the
+mean absolute error (MAE) is 93 ± 2 m, 80 ± 1 m and 73 ± 1 m at 4, 6 and 8 PMUs, with
+medians of 43, 38 and 36 m (Fig. [X], `fig_distance_cdf.pdf`). Because distance is
+measured from the nearest PMU, sections shorten as PMUs are added, and the relative MAE
+stays at 13.4–14.9 % across PMU counts.
+
+**Learned versus analytic.** On identical events, the classical two-ended impedance
+estimator (Sec. III-D) has an MAE 3.0–4.1× that of HGB at every PMU count (e.g. 278 m
+vs 85 m at 6 PMUs, averaged over DG levels). DER widens the gap. From 0 to 3 DG, the
+analytic MAE rises by 86 % (271 → 502 m), while HGB's falls by 27 % (135 → 98 m).
+
+The advantage is not uniform. On bolted faults the learned model is 1.5× better (33 vs
+49 m at 8 PMUs). On arc faults the analytic estimator is better (39 vs 52 m). On wet-
+and dry-grass faults the learned model is 3.9× better (100 vs 392 m and 110 vs 426 m).
+
+### D. Fault-Type Classification
+
+Fault type is the easiest task: RF accuracy is 95.4–96.7 % across all deployments
+(10 classes, 23.4 % majority baseline), and 4-family accuracy (SLG/LLG/LL/3φ) is
+95.8–97.2 %. A single PMU is nearly sufficient, since phase identity is visible
+feeder-wide. Fault type uses all 31 features per PMU. This choice was made after the
+first experiments and is disclosed as such.
+
+### E. Sensitivity to PMU Placement
+
+To test how much the results depend on where the six PMUs sit, we retrained the zone and
+distance models on all 15 six-PMU subsets of the 8-PMU site pool that keep the substation
+PMU (PMU2) and the trunk-end PMU (PMU11), with the same events, features, frozen
+hyperparameters and 10-seed protocol. For this comparison, distance is measured along the
+path from PMU2 rather than from the nearest PMU, so that the target is the same for every
+placement; its MAE is not comparable to Sec. IV-C.
+
+Placement matters more than seed variation, but less than fault resistance or DER. At 3 DG,
+zone accuracy ranges from 62.6 % to 67.9 % across placements (5.3 points, against a
+0.6-point seed standard deviation). The deployment used in Secs. IV-A to IV-D (67.5 %)
+ranks second of 15 and is within 0.4 points of the best placement, which replaces PMU18
+with PMU17; it ranks between second and fourth at every DER level. The weakest placement
+(PMU2, 8, 9, 11, 17, 18) omits both upstream trunk PMUs, PMU4 and PMU5, and the five strongest
+all include PMU4. The DER trend of Sec. IV-A holds for every placement: zone accuracy rises
+by 2.9 to 4.7 points from 0 to 3 DG.
+
+Distance favours a different placement. At 3 DG the path MAE ranges from 140 m to 161 m;
+the best placement (PMU2, 4, 5, 9, 11, 17) moves two sensors further downstream, and the
+baseline ranks eleventh (154 m). A placement chosen for zone identification is therefore
+not necessarily the best for distance estimation. Placements using sites outside this pool,
+chosen by feeder topology or electrical distance, are left to future work. [Replace with
+B/C results if Olt's data arrives by 12-04.]
+
+## V. Discussion
+
+**What limits accuracy.** The fault-resistance results (Sec. IV-B) indicate that the
+limit is mostly in the measurements, not the model. A 288 Ω ground fault on a
+12.47 kV feeder draws a few tens of amperes, comparable to load-current variation, so
+its signature at a distant PMU is small next to CT and PT noise. Bolted faults on the
+same feeder are located correctly in about 90 % of cases. Adding PMUs, which moves a
+sensor electrically closer to more faults, helps the high-impedance classes most. This
+points to signal strength at the sensors as the main factor. We do not claim the
+classifier is irrelevant: the RF leads the SVM by 8–14 points on identical features.
+
+**Where the DER effects arise.** Because the same 2,000 faults are simulated at every DER
+level, the effect of DER can be read event by event. All three DGs join the trunk between
+PMU5 and PMU8 (1.48–1.90 km from PMU2). We split faults into those upstream of PMU5,
+between PMU5 and PMU8, and downstream of PMU8.
+
+*Downstream of the DGs, DER changes nothing.* At 6 PMUs the PMU8–PMU11 section has the
+same analytic MAE at 0 and 3 DG (420 vs 423 m) and the same learned MAE (60 vs 58 m), and
+the fault current measured at PMU8 and beyond changes by under 5 %.
+
+*Upstream of the DGs, DER back-feeds the fault.* From 0 to 3 DG, the median fault-current
+change seen at PMU4 and PMU5 rises by a factor of 4.0–5.3 in positive sequence and 4.6–8.6
+in zero sequence. These faults carry most of the zone-accuracy gain (+7.2 points, against
++3.3 in the DG section and +2.1 downstream; 3 seeds, paired events), and within them
+wet-grass faults gain most (+18.3 points). This is consistent with DER lifting a weak
+high-impedance signal at the intermediate PMUs above the instrument noise floor. We have
+not shown that this is the cause.
+
+*The two-ended estimator degrades in the same regions.* Its MAE rises from 152 to 329 m
+in PMU2–PMU4 and from 136 to 216 m in PMU5–PMU8. In PMU5–PMU8 the DGs inject current
+inside the section that neither PMU measures, which violates the estimator's assumption
+directly. In PMU2–PMU4 that explanation does not apply: the back-feed passes through, and
+is measured by, PMU4. Yet even bolted faults on the trunk there degrade (median 32 → 95 m).
+Candidate causes are measurement error in the now-large far-end current and the tapped
+laterals and loads that the formula neglects; the far-end current share alone does not
+explain the pattern. Separating them requires rerunning the estimator on noise-free
+phasors [pending raw simulation data].
+
+These results are for synchronous machines. Inverter-based DER limits fault current to
+roughly 1.1–1.5 p.u. and would supply a much weaker back-feed; we expect the benefit to
+the learned model to shrink for inverter-dominated feeders [6].
+
+**Where the analytic method still wins.** On arc faults (2 Ω, LL and 3φ) the
+estimator's assumptions hold: the fault is low-impedance and balanced enough that both
+ends see a clean signal. Its 39 m MAE beats HGB's 52 m. A practical scheme could
+therefore use the analytic estimate for low-impedance phase faults, which the fault-type
+classifier identifies at over 95 % accuracy, and the learned estimate otherwise.
+
+**Limitations.** (i) One feeder, simulated in OpenDSS steady-state phasor solutions;
+transients, arcing dynamics and CT saturation are not modelled. (ii) DER is synchronous
+only, at three fixed sites. (iii) Zones are 16 equal-length, connected segments; other
+zone definitions (e.g. by protection device) may change absolute accuracy. (iv) PMU
+sites are a fixed nested set; placement sensitivity is examined only within the 8-site
+pool (Sec. IV-E).
+
+## VI. Conclusion
+
+This paper evaluated a PMU-only machine-learning pipeline for fault zone identification,
+distance estimation and fault-type classification on the EPRI Ckt7 feeder across 0–3
+synchronous DG units, with measurement noise matched to instrument standards and
+results repeated over 10 seeds. With 6 PMUs at 3 DG, the RF identifies the faulted zone
+among 16 in 67.5 % of events (93.4 % top-3), and HGB locates faults with an 80 m MAE.
+Because it uses PMU channels only, the pipeline is unaffected by smart-meter
+communication loss. Fault resistance, rather than sensor count beyond about 6 PMUs, is
+the main limit on accuracy. Synchronous DER improves the learned estimators while
+degrading the classical two-ended estimator by 86 %, so learned methods are most
+valuable on feeders with high DER penetration. At a fixed budget of six PMUs, placement
+within the existing site pool shifts zone accuracy by up to 5 points, and the placements
+that serve zone identification and distance estimation best differ.
+
+Future work will (i) compare PMU placement strategies based on feeder topology,
+electrical distance and DER proximity at a fixed sensor budget, (ii) model inverter-based
+DER, and (iii) validate on a second feeder.
+
+## References
+
+[1] T. B. Nadeem, M. Siddiqui, M. Khalid, and M. Asif, "Distributed energy systems: A review of classification, technologies, applications, and policies," Energy Strategy Reviews, vol. 48, Art. no. 101096, Jul. 2023.
+[2] Global Market Insights, "Distributed Energy Resources (DER) Market Size & Share," GMI Insights, 2026. [Online]. Available: https://www.gminsights.com/industry-analysis/distributed-energy-resources-der-market. [Accessed: Aug. 23, 2026].
+[3] R. A. Walling, R. Saint, R. C. Dugan, J. Burke, and L. A. Kojovic, "Summary of distributed resources impact on power delivery systems," IEEE Trans. Power Del., vol. 23, no. 3, pp. 1636-1644, Jul. 2008.
+[4] M. Rylander, J. Smith, and W. Sunderman, "Streamlined method for determining distribution system hosting capacity," IEEE Trans. Ind. Appl., vol. 52, no. 1, pp. 105-111, Jan./Feb. 2016.
+[5] T. E. McDermott et al., "Protection of distribution circuits with high penetration of photovoltaic generation," Pacific Northwest National Laboratory, Richland, WA, USA, Tech. Rep. PNNL-32230, Oct. 2021.
+[6] Electric Power Research Institute, "Short-circuit phasor models of inverter-based resources for fault studies: Model validation case studies," EPRI, Palo Alto, CA, Tech. Rep. 3002013634.
+[7] Caterpillar, "Generator data sheet, arrangement 1586422 (3520, 1.6 MW / 2.0 MVA, 480 V, 60 Hz, SR4B frame 868)."
+[8] IEEE Power System Relaying Committee, "IEEE Tutorial on the Protection of Synchronous Generators," 2nd ed., 2011.
+[9] D. N., E. K. Varadharaj, M. R. M., and K. J., "Noise-resilient fault and power quality event detection, classification, and localization in renewable-integrated distribution networks using EMD-SVM," Electric Power Systems Research, vol. 255, Art. no. 112774, 2026.
+[10] B. Li, K. Liao, J. Yang, and Z. He, "A data-driven fault detection scheme for DC distribution networks based on the adaptive boosting technique," Applied Energy, vol. 374, Art. no. 123949, 2024.
+[11] M. Jimenez-Aparicio, J. Hernandez-Alvidrez, A. Y. Montoya, and M. J. Reno, "Micro random forest: A local, high-speed implementation of a machine-learning fault location method for distribution power systems," in 2023 IEEE Power & Energy Society General Meeting (PESGM), Orlando, FL, USA, 2023.
+[12] J. Catucuamba and A. Aguila Tellez, "Design of a generic fault diagnosis model for electrical distribution networks using a support vector machine (SVM) algorithm," IEEE Access, vol. 13, pp. 160175-160192, 2025.
+[13] V. N. Gohokar and M. K. Khedkar, "Faults locations in automated distribution system," Electric Power Systems Research, vol. 75, no. 1, pp. 51-55, 2005.
+[14] F. C. L. Trindade, W. Freitas, and J. C. M. Vieira, "Fault location in distribution systems based on smart feeder meters," IEEE Trans. Power Del., vol. 29, no. 1, pp. 251-260, Feb. 2014.
+[15] H. Mirshekali, R. Dashti, A. Keshavarz, and H. R. Shaker, "Machine learning-based fault location for smart distribution networks equipped with micro-PMU," Sensors, vol. 22, no. 3, Art. no. 945, 2022.
+[16] A. A. Girgis, D. G. Hart, and W. L. Peterson, "A new fault location technique for two- and three-terminal lines," IEEE Trans. Power Del., vol. 7, no. 1, pp. 98-107, Jan. 1992.

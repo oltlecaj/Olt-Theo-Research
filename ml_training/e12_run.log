@@ -1,0 +1,17 @@
+﻿====================================================================================
+E12 — ALL HEADLINE METRICS, 10 seeds x 5-fold OOF   sklearn 1.9.1
+====================================================================================
+  resuming — 13 configs already in e12_long.csv
+  4PMU 1DG  zone 0.5834 ± 0.0035  dist 104.5 ± 1.2 m   [264s, total 264s]
+  4PMU 2DG  zone 0.6035 ± 0.0054  dist 93.9 ± 0.7 m   [259s, total 524s]
+  4PMU 3DG  zone 0.6060 ± 0.0044  dist 92.8 ± 1.7 m   [252s, total 776s]
+  6PMU 0DG  zone 0.6321 ± 0.0058  dist 92.0 ± 0.7 m   [273s, total 1050s]
+  6PMU 1DG  zone 0.6496 ± 0.0058  dist 88.1 ± 1.0 m   [276s, total 1325s]
+  6PMU 2DG  zone 0.6720 ± 0.0038  dist 81.1 ± 0.9 m   [276s, total 1601s]
+  6PMU 3DG  zone 0.6746 ± 0.0064  dist 80.2 ± 0.6 m   [275s, total 1876s]
+  8PMU 0DG  zone 0.6611 ± 0.0058  dist 85.1 ± 0.8 m   [298s, total 2174s]
+  8PMU 1DG  zone 0.6727 ± 0.0072  dist 81.3 ± 0.8 m   [300s, total 2474s]
+  8PMU 2DG  zone 0.6878 ± 0.0042  dist 73.7 ± 0.6 m   [301s, total 2775s]
+  8PMU 3DG  zone 0.6895 ± 0.0049  dist 73.1 ± 0.7 m   [303s, total 3078s]
+
+done in 3078s -> e12_long.csv, e12_summary.csv, e12_oof_distance.csv
