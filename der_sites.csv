@@ -1,0 +1,4 @@
+dg,bus,on_trunk,km_from_sub,absZ1_from_sub_ohm,trunk_join_km,nearest_pmu
+1,181991,False,2.793,1.373,1.9,PMU19
+2,181935,False,2.24,0.97,1.686,PMU7
+3,181980,False,2.171,1.035,1.484,PMU16
