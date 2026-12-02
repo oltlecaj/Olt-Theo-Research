@@ -115,6 +115,40 @@ correlate to that impedance, from substation to that impedance."
 >
 > Ask the user, record the answer in this file, then compute placements.
 
+> **ANSWERED (user, 2026-12-02):** stem divided by **3** (4 PMUs on the trunk incl. substation and
+> junction; "divide by 4" was a slip). Arm A: |Z1| from the junction to the far end divided by 2,
+> PMUs at 1/2 and the end. Arm B: same procedure, 1 PMU at the end. (= the "Default" options above.)
+>
+> **Resulting deployment** (`electrical_deployment.csv`, `select_electrical_deployment.py`):
+>
+> | Label | Section | Bus | Mount line | km | |Z1| target | snapped | miss | I_peak | CT | bus1 up |
+> |---|---|---|---|---:|---:|---:|---:|---:|---:|---|
+> | E1 | stem 0 | 318412 (meas. CKT7) | 333 | 0.00 | 0.000 | 0.000 | 0 | 301.7 | 600 | yes |
+> | E2 | stem 1/3 | 165451 | 157119 (= T4) | 1.14 | 0.335 | 0.350 | +0.015 | 297.8 | 600 | yes |
+> | E3 | stem 2/3 | 165495 | 282435 | 1.56 | 0.669 | 0.531 | **-0.138** | 225.8 | 400 | yes |
+> | E4 | junction | 181918 | 174983 (= T1) | 2.35 | 1.004 | 1.004 | 0 | 120.2 | 200 | no |
+> | E5 | arm A 1/2 | 182023 | 175091 | 3.33 | 0.635 | 0.604 | -0.032 | 19.9 | 50 | yes |
+> | E6 | arm A end | 182162 | 182916 | 4.04 | 1.271 | 1.271 | 0 | 2.8 | 50 | yes |
+> | E7 | arm B end | 158676 | 174945 | 3.36 | 0.382 | 0.382 | 0 | **0.0** | 50 | yes |
+>
+> Arm |Z1| values are measured from the junction. E3's large miss is a gap in the stem's bus list
+> (no bus between 0.531 and ~0.8 ohm). **E7 sits on a 575 m unloaded dead-end stub** (nothing beyond
+> 158676), so it reads 0 A pre-fault and only sees current for faults on line 174945 itself; kept
+> because it is what the agreed rule gives (PMU17 on 262345, the loaded arm-B branch, is already in
+> every raw file if that is ever wanted).
+>
+> **Smart meters removed from the study (user, 2026-12-02).** No smz_*/sm_fired features, no dropout
+> dimension. Datasets: `Electrical_Comparison/datasets/{electrical,baseline,topology}/results_{dep}_7PMU_{d}DG.csv`
+> (baseline/topology = existing files with meter columns dropped; verified identical across dropouts).
+> **LOADED-FEEDER VERSION = MAIN (user, 2026-12-02):** prune three-phase branches with 0 kW beyond
+> them, arm end = max |Z1| from the junction among the rest. Only E7 moves: 181894, line 174957,
+> 0.386 ohm, 5.6 A, CT 50. `select_electrical_deployment.py --loaded` -> `electrical_loaded_deployment.csv`;
+> `build_electrical_dataset.py --loaded` -> `datasets/electrical_loaded/results_electrical_loaded_7PMU_{d}DG.csv`;
+> raw `raw_electrical_loaded_{d}DG.csv`; figure `electrical_loaded_deployment_7pmu.png`. E1..E6 raw and
+> features identical to the first version (checked).
+>
+> **Dataset-only scope:** the user's friend does all ML; do not train or evaluate models.
+
 **Fixed implementation details** (consistent with the other deployments):
 
 - **Impedance** = magnitude of the cumulative complex Z1 = sum of (R1 + jX1) x length over three-phase
@@ -264,7 +298,8 @@ correlate to that impedance, from substation to that impedance."
 - All 4 DER levels (0, 1, 2, 3 DG) x all 5 dropouts.
 - Placement split: substation 1, junction 1, stem 2 more, arm A 2, arm B 1 (= 7).
 - Branch `topology-pmu-deployment`, not `main`.
-- **Open:** step size (thirds vs literal quarters) and arm placement (ends vs inside). See section 3.
+- Step size = thirds on the stem; arm A at 1/2 + end; arm B at end (confirmed 2026-12-02).
+- Smart meters dropped entirely; no dropout dimension (2026-12-02).
 
 ## 9. Results already established (for reference)
 

@@ -1,0 +1,32 @@
+CT ratings (no-DG) patched: {'PMU1': 600.0, 'PMU2': 600.0, 'PMU3': 600.0, 'PMU4': 400.0, 'PMU5': 400.0, 'PMU6': 50.0, 'PMU7': 50.0, 'PMU8': 100.0, 'PMU9': 50.0, 'PMU10': 50.0, 'PMU11': 50.0, 'PMU12': 50.0, 'PMU13': 50.0, 'PMU14': 50.0, 'PMU15': 50.0, 'PMU16': 50.0, 'PMU17': 50.0, 'PMU18': 50.0, 'PMU19': 100.0}
+equal zones: 16  0.495-1.104 km (spread 2.2x)
+electrical labels: ['E1', 'E2', 'E3', 'E4', 'E5', 'E6', 'E7']
+   meas bus: {'E1': 'CKT7', 'E2': '165449', 'E3': '283952', 'E4': '181919', 'E5': '182017', 'E6': '182161', 'E7': '181887'}
+   km from substation (meas bus): {'E1': 0.0, 'E2': 1.053, 'E3': 1.45, 'E4': 2.321, 'E5': 3.283, 'E6': 3.973, 'E7': 2.958}
+   pairs: [('E1', 'E2'), ('E2', 'E3'), ('E3', 'E4'), ('E4', 'E5'), ('E5', 'E6'), ('E4', 'E7')]
+0DG  CHECK 2b ok: E1..E6 raw channels identical to the first electrical run
+
+0DG  CHECK 1 ok: 2000 events; baseline columns + lateral currents identical to topology run and shipped Fuse2Level raw
+0DG  CHECK 2 ok: E2 == T4 and E4 == T1 raw channels
+0DG  electrical_loaded 2000 rows x 248 cols | per-section target n=2000 | analytic n=2000 | converged 2000
+      events per section: {'E2-E3': 448, 'E4-E5': 400, 'E4-E7': 342, 'E3-E4': 323, 'E1-E2': 264, 'E5-E6': 216, 'E4-E5|E4-E7': 7}
+1DG  CHECK 2b ok: E1..E6 raw channels identical to the first electrical run
+
+1DG  CHECK 1 ok: 2000 events; baseline columns + lateral currents identical to topology run and shipped Fuse2Level raw
+1DG  CHECK 2 ok: E2 == T4 and E4 == T1 raw channels
+1DG  electrical_loaded 2000 rows x 248 cols | per-section target n=2000 | analytic n=2000 | converged 2000
+      events per section: {'E2-E3': 448, 'E4-E5': 400, 'E4-E7': 342, 'E3-E4': 323, 'E1-E2': 264, 'E5-E6': 216, 'E4-E5|E4-E7': 7}
+2DG  CHECK 2b ok: E1..E6 raw channels identical to the first electrical run
+
+2DG  CHECK 1 ok: 2000 events; baseline columns + lateral currents identical to topology run and shipped Fuse2Level raw
+2DG  CHECK 2 ok: E2 == T4 and E4 == T1 raw channels
+2DG  electrical_loaded 2000 rows x 248 cols | per-section target n=2000 | analytic n=2000 | converged 2000
+      events per section: {'E2-E3': 448, 'E4-E5': 400, 'E4-E7': 342, 'E3-E4': 323, 'E1-E2': 264, 'E5-E6': 216, 'E4-E5|E4-E7': 7}
+3DG  CHECK 2b ok: E1..E6 raw channels identical to the first electrical run
+
+3DG  CHECK 1 ok: 2000 events; baseline columns + lateral currents identical to topology run and shipped Fuse2Level raw
+3DG  CHECK 2 ok: E2 == T4 and E4 == T1 raw channels
+3DG  electrical_loaded 2000 rows x 248 cols | per-section target n=2000 | analytic n=2000 | converged 2000
+      events per section: {'E2-E3': 448, 'E4-E5': 400, 'E4-E7': 342, 'E3-E4': 323, 'E1-E2': 264, 'E5-E6': 216, 'E4-E5|E4-E7': 7}
+
+DONE -> C:\EPRI_Ckt7_DER_Project\Realistic_Simulation\PMU_dataset_v2\Electrical_Comparison\datasets
