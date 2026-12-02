@@ -200,8 +200,13 @@ to the transformer's rating. Values of p are clamped at 0.1, so error below 10 %
 current is held at the 10 % value rather than extrapolated; this is mildly optimistic at
 low loading, and approximately 8 % of readings fall in this range.
 
-Smart meters (ANSI C12.20 Class 0.5) are simulated at all 867 customers but are not used by
-the models; Sec. IV confirms the pipeline is therefore unaffected by meter dropout.
+Smart meters (ANSI C12.20 Class 0.5) are simulated at all 867 customers, aggregated into 49
+fuse-protection groups. They are not used by the models reported here. In a separate test,
+aggregated meter features added 12 points of zone accuracy at 1 PMU but only 1–2 points at
+6–8 PMUs, almost entirely on bolted faults; on high-impedance faults, where no fuse
+operates and no meter goes dark, they added nothing or slightly reduced accuracy. A single
+additional PMU was worth more than the entire meter deployment. [Report this test in the
+paper, or keep it as one sentence?]
 
 ### C. Protection and Fault Scenarios
 
@@ -253,7 +258,8 @@ allows for conductor changes along the section. Fault resistance adds mainly to 
 part of Z_AF, so the reactance is the less biased of the two for resistive faults. The
 residual Im(Z_AF / z̄), with z̄ the section's average impedance per km, measures how far the
 apparent impedance departs from the line model; it reflects DER injection, tapped loads
-and noise that (3)–(4) neglect, and is retained as a learning feature. Bounding pairs are 2-4, 4-8, 8-11 (4 PMU); 2-4, 4-5, 5-8, 8-11
+and noise that (3)–(4) neglect. Neither the analytic estimate nor its residual is given to
+the learned models, so the two methods are compared on independent inputs. Bounding pairs are 2-4, 4-8, 8-11 (4 PMU); 2-4, 4-5, 5-8, 8-11
 (6 PMU); 2-4, 4-5, 5-8, 8-9, 9-11 (8 PMU).
 
 ### E. Learning Models and Evaluation
