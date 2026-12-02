@@ -5,27 +5,29 @@ School of Engineering, Manhattan University, Bronx, New York
 
 *Working draft for 2026-12-07 (action plan step 5). Merges `PAPER_DRAFT_2026-09-08.md`
 (Secs. I–III) with `RESULTS_DISCUSSION_DRAFT.md` (Secs. IV–VI). Setup facts follow
-`SETUP_REFERENCE.md`; every result number is from `CANONICAL_NUMBERS.md` (E12) or E13/E14.
+`SETUP_REFERENCE.md`; every result number is from `CANONICAL_NUMBERS.md` (E12) or
+E13/E14/E15 (`ml_training/e1*_summary.csv`).
 Items in [brackets] are open for the authors. Title is a placeholder matching the
 11-19 framing.*
 
 ## Abstract
 
 Distributed energy resources (DER) change the fault currents that feeder fault-location
-methods rely on. We evaluate a PMU-only machine-learning pipeline for fault-zone
-identification, distance estimation and fault-type classification on the EPRI Ckt7 feeder
-(12.47 kV) with 0–3 synchronous generators (0–86 % of peak load), 1–8 PMUs, stochastic
+methods rely on. We evaluate how robust machine-learning fault localization is to DER
+penetration, sparse PMU sensing and high-impedance faults on the EPRI Ckt7 feeder
+(12.47 kV), with 0–3 synchronous generators (0–86 % of peak load), 1–8 PMUs, stochastic
 load and instrument noise per IEEE C57.13 and IEC/IEEE 60255-118-1, over 2,000 faults per
 configuration and 10 random seeds. With 6 PMUs at the highest DER level, a Random Forest
 identifies the faulted zone among 16 in 67.5 % of events (93.4 % top-3, 9.0 % majority
-baseline), and gradient boosting estimates fault distance with a 80 m mean absolute error,
-3.3× lower than a classical two-ended impedance estimator on the same events. Fault
-resistance is the main limit: bolted faults are located correctly in about 90 % of cases,
-288 Ω faults in 44 %. Adding DER improves the learned models, mostly on high-impedance
-faults, and degrades the two-ended estimator by 86 %; both effects are concentrated in
-faults upstream of the DER, where DER back-feed raises the current at intermediate PMUs.
-Because the models use PMU channels only, results are unaffected by smart-meter
-communication loss.
+baseline), and gradient boosting estimates fault distance with an 80 m mean absolute
+error, 3.3× lower than a classical two-ended impedance estimator on the same events.
+Fault resistance is the main limit: bolted faults are located correctly in about 90 % of
+cases, 288 Ω faults in 44 %. Adding DER improves the learned models, mostly on
+high-impedance faults, and degrades the two-ended estimator by 86 %; both effects are
+concentrated in faults upstream of the DER, where DER back-feed raises the current at
+intermediate PMUs. At a fixed budget of seven PMUs, no placement is best on every task:
+the baseline identifies the zone best, a placement at equal electrical-distance steps
+estimates distance best, and a placement by branching density does worst.
 
 Keywords—fault location, distributed energy resources, phasor measurement units, machine
 learning, high-impedance faults
@@ -36,61 +38,62 @@ learning, high-impedance faults
 If that version exists, it replaces this section; keep only the contributions paragraph
 below, whose numbers are current.]
 
-DER integration has grown rapidly due to the increase of power demand from data center
-infrastructure and electrification. Traditional T&D methods are unable to meet the power
-demands due to the capital-heavy costs and prolonged time consumption to build it.
-Decarbonization, nearby power supply, lower customer bills, and resilience to the grid are
-all made possible through DERs [1]. Additionally, the global DER market is projected to
-grow at a compound annual rate of 12.4% through 2035 [2]. This growth places generation
-sources throughout the distribution network, in locations where protection schemes were
-designed assuming no generation exists at all.
+DER integration has grown rapidly with rising demand from data centers and
+electrification, since new transmission and distribution capacity is costly and slow to
+build. DER offers decarbonization, generation close to load, lower customer bills and
+greater resilience [1], and the global DER market is projected to grow at a compound
+annual rate of 12.4 % through 2035 [2]. This growth places generation throughout
+distribution networks whose protection was designed on the assumption that no generation
+exists downstream of the substation.
 
-Present protection schemes are coordinated according to unidirectional power flow. During
-a short-circuit fault the power from the substation will flow towards the fault where
-interruption devices are expected to isolate this fault. DERs introduce bidirectional
-current flow that can compromise the coordination of the interruption devices by
-desensitizing or tripping relays, fuses, and circuit breakers [3]. The amount of DER a
-feeder can accommodate at once without adverse effects is known as hosting capacity [4].
-The data in this research ranges from 0% to 86% DER penetration of feeder peak demand,
-where localization and time overcurrent schemes become more challenging with increasing
-penetration, and interruption devices can leave faults uncleared entirely [5]. A fix for
-the fault localization and classification challenge is highly desirable to utilities,
-since it shortens the service-restoration timeline.
+Distribution protection is coordinated for unidirectional power flow: during a fault,
+current flows from the substation toward the fault, and interrupting devices are graded
+to isolate it. DER introduces bidirectional current that can desensitize relays or cause
+fuses and breakers to operate out of sequence [3]. The amount of DER a feeder can
+accommodate without such effects is its hosting capacity [4]. As penetration rises, both
+fault localization and time-overcurrent coordination become harder, and some faults may be
+left uncleared [5]. Accurate fault localization under high DER penetration would shorten
+service restoration and is of direct value to utilities.
 
-Previous research takes on inverter-based DERs which are low in magnitude of current,
-approximately 1.0 to 1.2 p.u. of device specification [6]. The DER simulated in this
-research is the natural gas synchronous generator. Unlike inverter-based DERs,
-synchronous generators are limited only by their subtransient reactance. The Caterpillar
-3520 modelled here has X"d = 0.156 p.u. [7], within the 0.15–0.25 p.u. range typical of
-salient-pole synchronous machines [8]. This yields approximately 3.7 times rated (346 A) [OpenDSS gives 425 A, 4.6× rated, for a
-three-phase fault at the DG bus — reconcile] at
-the point of connection to the feeder, which is three times the contribution of an
-equivalent rated inverter. A high current signature will make time coordination of
-interruption devices difficult, where devices will trip unexpectedly.
+Much prior work considers inverter-based DER, whose fault current is limited to about
+1.0–1.2 p.u. of rating [6]. This study instead models natural-gas synchronous generators,
+whose fault current is limited only by their subtransient reactance. The Caterpillar 3520
+modelled here has X"d = 0.156 p.u. [7], within the 0.15–0.25 p.u. range typical of
+salient-pole machines [8], and supplies about 3.7 times rated current (346 A) at its point
+of connection [OpenDSS gives 425 A, 4.6× rated, for a three-phase fault at the DG bus —
+reconcile], roughly three times the contribution of an inverter of equal rating. Such
+contributions alter the currents that both protection and fault location depend on.
 
-Literature reports accuracy over 95%, obtained under fixed load, noise-free measurement,
-and full observability. Under such conditions, localization and classification becomes
-nearly deterministic, and a high accuracy reflects the tractability of the problem rather
-than the quality of the method. [Amin: cite the specific papers behind this claim.] Under
-realistic conditions, measurement units would face stochastic loads, electrical noise,
-minimal observability, sparse data, and discrepancies in measurement unit accuracy. This
-paper characterizes machine learning performance for fault zone identification, type
-classification, and distance estimation under conditions representative of a deployed
-feeder. Realism is imposed along five dimensions: stochastic load variation through a
+Machine-learning fault location studies commonly report accuracy above 95 % under fixed
+load, noise-free measurement and dense sensing; [15], for example, reports about 96 % on
+a small test feeder with micro-PMUs [add 1–2 more; see candidates at the end of Sec. II]. Under those conditions localization is nearly deterministic, and high accuracy
+reflects the tractability of the problem more than the quality of the method. A deployed
+feeder instead presents stochastic load, instrument error, few sensors and
+high-impedance faults. This paper characterizes machine-learning fault zone
+identification, distance estimation and fault-type classification under such conditions.
+Realism is imposed along five dimensions: stochastic load variation through a
 two-layer customer model; instrument error compliant with IEEE C57.13 and IEC/IEEE
 60255-118-1; sparse sensor deployment at 1 to 8 PMUs rather than full observability; DER
 penetration from 0 to 86%; and time-based protective device operation using published TCC
 melting characteristics. The study is conducted on the EPRI Ckt7 feeder (12.47 kV, 867
 customers) in OpenDSS across 2,000 simulated fault events per configuration.
 
-The contributions are as follows. First, fault zone identification accuracy is quantified
-across sparse PMU budgets, reaching 60.6 %, 67.5 % and 69.0 % at 4, 6 and 8 PMUs against a
-9.0 % majority baseline, with a breakdown by fault resistance. Second, learned distance
-estimation is compared against the classical two-ended impedance formulation on identical
-events (80 m vs 278 m mean absolute error at 6 PMUs), and the opposite responses of the two
-to DER penetration are traced to faults upstream of the DER. Third, the sensitivity of
-zone and distance accuracy to PMU placement is measured at a fixed sensor budget, both
-across subsets of the existing sites and against a placement chosen from feeder topology.
+The research question is how robust machine-learning fault localization is, in a feeder
+with high DER penetration, to sparse PMU sensing and high-impedance faults, and how it
+compares with conventional two-ended impedance-based fault location under the same
+conditions. The contributions are as follows.
+
+1. Fault zone identification is quantified across PMU budgets of 1 to 8, reaching 60.6 %,
+   67.5 % and 69.0 % at 4, 6 and 8 PMUs against a 9.0 % majority baseline, with a
+   breakdown by fault resistance that identifies high-impedance faults as the main limit.
+2. Learned distance estimation is compared with the two-ended impedance method on
+   identical events (80 m vs 278 m mean absolute error at 6 PMUs). The two respond to DER
+   in opposite directions, and both responses are traced to faults upstream of the DER.
+3. Sensitivity to PMU placement is measured at a fixed sensor budget, across subsets of
+   the existing sites and against topology-based and electrical-distance-based
+   placements, showing that the placement best for zone identification is not the best
+   for distance estimation.
+
 Because these results are obtained under degraded conditions, they are not directly
 comparable to accuracies reported under idealized simulation; they are intended to
 characterize achievable performance rather than to maximize a benchmark score.
@@ -101,9 +104,6 @@ and learning setup. Section IV presents the results, Section V discusses them, a
 Section VI concludes.
 
 ## II. Previous Research
-
-[Amin: literature support for the gap claims (zone definitions, PMU placement under DER).
-Add placement references here.]
 
 Prior studies have explored various approaches for fault detection and classification in
 distribution systems. [9] proposes a machine-learning-based method, specifically an
@@ -128,6 +128,48 @@ without outage mapping, and shows that localization is possible without synchron
 phasor measurements; it does not use machine learning. [15] extracts frequency harmonics
 from micro-PMUs on the IEEE 11-node feeder with DGs and locates faults from voltage data
 alone with an SVM, at about 96 % accuracy.
+
+Impedance-based fault location assumes a radial feeder with a single source, and DER
+violates that assumption: generator infeed between the measurement point and the fault
+biases the apparent impedance [16], [C1]. Extensions use synchrophasors from several
+points along the feeder to account for DER contributions [C2], or combine impedance
+estimates with machine learning [C3]. Our two-ended baseline [16] is the simplest member of
+this family and serves as a reference for how much a learned model gains under DER.
+
+PMU placement in distribution networks is usually posed as an observability or
+state-estimation problem, solved by integer programming or greedy information-based
+selection [C4], [C5]; placement for fault location specifically has received less
+attention [C6]. These methods typically assume that every bus can host a sensor and that
+the objective is observability rather than localization accuracy. We do not optimize
+placement; instead we measure how sensitive learned localization is to placement at a
+fixed sensor budget, comparing the deployment used throughout with placements derived
+from feeder topology and from electrical distance (Sec. IV-E).
+
+Two gaps follow. First, most learned fault-location results are reported without
+instrument noise, load variation or sparse sensing, and rarely against a conventional
+method on identical events. Second, little is known about how DER penetration and sensor
+placement interact with learned localization on a realistic feeder. This paper addresses
+both.
+
+[CANDIDATE REFERENCES from a web search, 2026-12-02. Verify authors, venue and details on
+IEEE Xplore / the publisher page before citing; I have only abstracts or snippets for these.
+- C1: review of DER impact on impedance-based fault location (infeed error downstream of
+  DG); also "Fault Location in Distribution Feeders with Distributed Generation using
+  Positive Sequence Apparent Impedance" (academia.edu PDF).
+- C2: Chandran et al., "An extended impedance-based fault location algorithm in power
+  distribution system with distributed generation using synchrophasors," IET Gener.
+  Transm. Distrib., 2024, doi:10.1049/gtd2.13086.
+- C3: "A hybrid approach for fault location in power distributed networks: Impedance-based
+  and machine learning technique," Electric Power Systems Research, 2022 (ScienceDirect
+  S0378779622002978).
+- C4: "Optimal Micro-PMU Placement Using Mutual Information Theory in Distribution
+  Networks," Energies, vol. 11, 2018, doi:10.3390/en11071917.
+- C5: Abdolahi et al., "A reliability-based optimal μ-PMU placement scheme ...," IET Sci.
+  Meas. Technol., 2021, doi:10.1049/smt2.12067.
+- C6: "Fault Detection and Localization in Active Distribution Networks using Optimally
+  Placed Phasor Measurements Units," arXiv:2204.05690 (check for a published version).
+- For the >95 % claim: e.g. Liu et al., XGBoost + SVM fault location, IET Cyber-Phys.
+  Syst., 2021, doi:10.1049/cps2.12022 (check the accuracy it reports).]
 
 ## III. Methodology
 
